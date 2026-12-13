@@ -68,7 +68,7 @@ function onOpen() {
   try {
     SpreadsheetApp.getUi().createMenu('Estás a Ler?')
       .addItem('Configurar (1.ª vez)', 'configurar')
-      .addItem('Gerar novo token de professor', 'novoToken')
+      .addItem('Gerar novo token de professor/mediador', 'novoToken')
       .addItem('Verificar separadores', 'verificarSeparadores')
       .addToUi();
   } catch (e) { /* sem interface (ex.: execução pelo editor) */ }
@@ -84,7 +84,7 @@ function configurar() {
   if (!props.getProperty('prof')) {
     novoToken();
   } else {
-    mostrar('A folha já estava configurada. Os separadores foram verificados.\n\nSe perdeu o token de professor, use «Gerar novo token de professor».');
+    mostrar('A folha já estava configurada. Os separadores foram verificados.\n\nSe perdeu o token de professor/mediador, use «Gerar novo token de professor/mediador».');
   }
 }
 
@@ -94,7 +94,7 @@ function novoToken() {
   if (!props.getProperty('pepper')) props.setProperty('pepper', aleatorioHex(32));
   var token = aleatorioHex(24);
   props.setProperty('prof', hash('prof|' + token));
-  mostrar('TOKEN DE PROFESSOR (copie agora — não volta a ser mostrado):\n\n' + token +
+  mostrar('TOKEN DE PROFESSOR/MEDIADOR (copie agora — não volta a ser mostrado):\n\n' + token +
           '\n\nCole-o na app, no assistente de configuração, junto com o URL da aplicação Web.');
 }
 
