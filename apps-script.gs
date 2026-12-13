@@ -1,5 +1,5 @@
 /**
- * Diário de Leitura 10' — servidor leve (Google Apps Script + Folha de Cálculo Google)
+ * Estás a Ler? — servidor leve (Google Apps Script + Folha de Cálculo Google)
  * Versão do script: 1.0.0 · schemaVersion: 1
  *
  * O QUE FAZ
@@ -9,8 +9,8 @@
  * COMO INSTALAR (resumo — o guia completo está na app e no README.md)
  *   1. Criar uma Folha de Cálculo Google nova na conta institucional.
  *   2. Menu Extensões › Apps Script. Apagar o código de exemplo e colar este ficheiro. Guardar.
- *   3. Voltar à folha e recarregar a página. Aparece o menu «Diário de Leitura».
- *   4. Diário de Leitura › Configurar (1.ª vez). Autorizar. Copiar o TOKEN DE PROFESSOR mostrado.
+ *   3. Voltar à folha e recarregar a página. Aparece o menu «Estás a Ler?».
+ *   4. Estás a Ler? › Configurar (1.ª vez). Autorizar. Copiar o TOKEN DE PROFESSOR mostrado.
  *   5. No editor do Apps Script: Implementar › Nova implementação › Tipo: Aplicação Web
  *      Executar como: Eu · Quem tem acesso: Qualquer pessoa. Copiar o URL (termina em /exec).
  *   6. Na app: colar o URL e o token › Testar ligação.
@@ -66,7 +66,7 @@ var NUMERICAS = { paginas: 1, paginasTotal: 1, paginaAtual: 1, classifFinal: 1, 
 
 function onOpen() {
   try {
-    SpreadsheetApp.getUi().createMenu('Diário de Leitura')
+    SpreadsheetApp.getUi().createMenu('Estás a Ler?')
       .addItem('Configurar (1.ª vez)', 'configurar')
       .addItem('Gerar novo token de professor', 'novoToken')
       .addItem('Verificar separadores', 'verificarSeparadores')
@@ -125,7 +125,7 @@ function mostrar(msg) {
 // ============================================================ ENTRADA HTTP
 
 function doGet() {
-  return json({ ok: true, dados: { servico: "Diário de Leitura 10'", versao: VERSAO_SCRIPT, nota: 'Use a app para comunicar com este servidor.' } });
+  return json({ ok: true, dados: { servico: "Estás a Ler?", versao: VERSAO_SCRIPT, nota: 'Use a app para comunicar com este servidor.' } });
 }
 
 function doPost(e) {
