@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0f5b66">
 <meta name="referrer" content="no-referrer">
-<title>Diário de Leitura 10'</title>
+<title>Estás a Ler?</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5b66'/%3E%3Cpath d='M8 9h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H8zM24 9h-5a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h6z' fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 /* ============================================================ ESTILOS */
@@ -194,7 +194,7 @@ details > summary { cursor: pointer; min-height: 44px; display: flex; align-item
 <dialog id="dialogo" aria-labelledby="dialogo-titulo"></dialog>
 <!-- Código do servidor (Apps Script), incluído para o botão «Copiar script». Não é executado no navegador. -->
 <script type="text/plain" id="codigo-servidor">/**
- * Diário de Leitura 10' — servidor leve (Google Apps Script + Folha de Cálculo Google)
+ * Estás a Ler? — servidor leve (Google Apps Script + Folha de Cálculo Google)
  * Versão do script: 1.0.0 · schemaVersion: 1
  *
  * O QUE FAZ
@@ -204,8 +204,8 @@ details > summary { cursor: pointer; min-height: 44px; display: flex; align-item
  * COMO INSTALAR (resumo — o guia completo está na app e no README.md)
  *   1. Criar uma Folha de Cálculo Google nova na conta institucional.
  *   2. Menu Extensões › Apps Script. Apagar o código de exemplo e colar este ficheiro. Guardar.
- *   3. Voltar à folha e recarregar a página. Aparece o menu «Diário de Leitura».
- *   4. Diário de Leitura › Configurar (1.ª vez). Autorizar. Copiar o TOKEN DE PROFESSOR mostrado.
+ *   3. Voltar à folha e recarregar a página. Aparece o menu «Estás a Ler?».
+ *   4. Estás a Ler? › Configurar (1.ª vez). Autorizar. Copiar o TOKEN DE PROFESSOR mostrado.
  *   5. No editor do Apps Script: Implementar › Nova implementação › Tipo: Aplicação Web
  *      Executar como: Eu · Quem tem acesso: Qualquer pessoa. Copiar o URL (termina em /exec).
  *   6. Na app: colar o URL e o token › Testar ligação.
@@ -261,7 +261,7 @@ var NUMERICAS = { paginas: 1, paginasTotal: 1, paginaAtual: 1, classifFinal: 1, 
 
 function onOpen() {
   try {
-    SpreadsheetApp.getUi().createMenu('Diário de Leitura')
+    SpreadsheetApp.getUi().createMenu('Estás a Ler?')
       .addItem('Configurar (1.ª vez)', 'configurar')
       .addItem('Gerar novo token de professor', 'novoToken')
       .addItem('Verificar separadores', 'verificarSeparadores')
@@ -320,7 +320,7 @@ function mostrar(msg) {
 // ============================================================ ENTRADA HTTP
 
 function doGet() {
-  return json({ ok: true, dados: { servico: "Diário de Leitura 10'", versao: VERSAO_SCRIPT, nota: 'Use a app para comunicar com este servidor.' } });
+  return json({ ok: true, dados: { servico: "Estás a Ler?", versao: VERSAO_SCRIPT, nota: 'Use a app para comunicar com este servidor.' } });
 }
 
 function doPost(e) {
@@ -1002,7 +1002,7 @@ function migrar(dados, deVersao) {
 <script>
 'use strict';
 /*
- * Diário de Leitura 10' — app do projeto «10 Minutos a Ler» (Plano Nacional de Leitura)
+ * Estás a Ler? — diário de leitura para os momentos de leitura na escola
  * Ficheiro único: HTML + CSS + JavaScript, sem dependências externas.
  *
  * ESQUEMA DE DADOS (schemaVersion 1)
@@ -1028,7 +1028,7 @@ function migrar(dados, deVersao) {
  */
 
 // ============================================================ CONFIG
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.1';
 const SCHEMA_VERSION = 1;
 const ONLINE_ENRICHMENT = true;          // false: nunca contacta a Open Library nem a Google Books
 const JITTER_MAX_MS = 20000;             // espera aleatória antes do 1.º envio (evita 28 pedidos no mesmo segundo)
@@ -1055,7 +1055,7 @@ const ERROS = {
   turma_arquivada: 'Esta turma foi arquivada pelo professor. Já não é possível enviar registos.',
   servidor_ocupado: 'O servidor está ocupado. Vamos tentar outra vez daqui a pouco.',
   servidor_nao_configurado: 'O servidor ainda não foi configurado (falta executar «Configurar» na folha).',
-  folha_nao_configurada: 'Faltam separadores na folha. Na folha, use o menu Diário de Leitura › Verificar separadores.',
+  folha_nao_configurada: 'Faltam separadores na folha. Na folha, use o menu «Estás a Ler?» › Verificar separadores.',
   resposta_invalida: 'O servidor respondeu de forma inesperada. Se é professor, confirme que a aplicação Web tem acesso «Qualquer pessoa».',
   acao_desconhecida: 'O script da folha está desatualizado. O professor deve copiar o script novo.',
   turma_invalida: 'O código da turma não é válido (use letras, números e hífen).',
@@ -2107,7 +2107,7 @@ function desenharMarca() {
   s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ic'); s.setAttribute('aria-hidden', 'true');
   const p = document.createElementNS(ns, 'path'); p.setAttribute('d', 'M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z'); s.append(p);
   const quem = E.perfil ? (E.perfil.tipo === 'professor' ? 'Professor' : E.perfil.alcunha || '') + (E.perfil.exemplo ? ' (exemplo)' : '') : '';
-  m.replaceChildren(s, h('span', null, "Diário de Leitura 10'", quem ? h('span', { class: 'vh' }, ' — perfil: ' + quem) : null));
+  m.replaceChildren(s, h('span', null, "Estás a Ler?", quem ? h('span', { class: 'vh' }, ' — perfil: ' + quem) : null));
 }
 function desenharEstadoSinc() {
   const b = document.getElementById('estado-sinc');
@@ -2187,7 +2187,7 @@ async function sairDoPerfil() {
 
 ECRAS.perfis = async (c) => {
   const perfis = await listarPerfis();
-  c.append(...titulo("Diário de Leitura 10'", '10 minutos a ler. Cada um lê o livro que quiser.'));
+  c.append(...titulo("Estás a Ler?", 'Cada um lê o livro que quiser.'));
   if (perfis.length) {
     c.append(h('h2', null, 'Quem está a usar a app?'));
     c.append(h('ul', { class: 'lista' }, perfis.map(p => h('li', null, h('button', { type: 'button', class: 'btn grande', style: 'justify-content:flex-start;margin-bottom:.5rem', onclick: () => abrirPerfil(p) },
@@ -2713,7 +2713,7 @@ function conteudoSobre() {
   const li = (...t) => h('li', null, ...t);
   return [
     h('h2', null, 'O que é'),
-    h('p', null, 'Um diário para o projeto «10 Minutos a Ler»: registas a página em que paraste e como correu a leitura. Registar é rápido e não é uma avaliação. As estrelas dizem como correu a sessão, não quanto vales.'),
+    h('p', null, 'Um diário para os momentos de leitura: registas a página em que paraste e como correu a leitura. Registar é rápido e não é uma avaliação. As estrelas dizem como correu a sessão, não quanto vales.'),
     h('h2', null, 'O que é guardado'),
     h('ul', null, li('Alunos: alcunha, código da turma, livros, páginas, estrelas, frases e opiniões. Não é pedido o nome, o e-mail nem a data de nascimento.'),
       li('Fotografias de capas: ficam só neste dispositivo; nunca são enviadas.'),
@@ -2744,7 +2744,7 @@ ECRAS['sobre-inicial'] = async (c) => { c.append(botaoVoltar('perfis'), ...titul
 // ============================================================ INTERFACE — professor
 const RE_URL_SCRIPT = /^https:\/\/script\.google\.com\/(macros|a\/macros\/[^/]+|a\/[^/]+\/macros)\/s\/[A-Za-z0-9_-]+\/exec$/;
 ERROS.url_invalido = 'O URL tem de ser o da aplicação Web: começa por https://script.google.com/ e termina em /exec.';
-ERROS.ficheiro_invalido = 'Este ficheiro não é uma exportação do Diário de Leitura.';
+ERROS.ficheiro_invalido = 'Este ficheiro não é uma exportação da app «Estás a Ler?».';
 ERROS.turma_desconhecida = 'A turma deste ficheiro não existe neste perfil de professor.';
 ERROS.aluno_desconhecido = 'O código deste aluno não pertence a nenhum aluno da turma.';
 ERROS.outra_turma = 'Este ficheiro é de outra turma.';
@@ -2808,12 +2808,12 @@ ECRAS['prof-assistente'] = async (c, { passo = 'modo' }) => {
     const codigo = document.getElementById('codigo-servidor').textContent.trim();
     c.append(...titulo('Criar a folha e o script'),
       h('ol', { class: 'passos' },
-        h('li', null, 'Com a conta da escola, abra ', h('a', { href: 'https://sheets.new', target: '_blank', rel: 'noopener' }, 'sheets.new'), ' (cria uma Folha de Cálculo nova). Dê-lhe um nome, ex.: «Diário de Leitura — Prof.».'),
+        h('li', null, 'Com a conta da escola, abra ', h('a', { href: 'https://sheets.new', target: '_blank', rel: 'noopener' }, 'sheets.new'), ' (cria uma Folha de Cálculo nova). Dê-lhe um nome, ex.: «Estás a Ler? — Prof.».'),
         h('li', null, 'Na folha: menu ', h('strong', null, 'Extensões › Apps Script'), '. Apague o código que aparece.'),
         h('li', null, 'Carregue em «Copiar script» (em baixo) e cole no editor. Carregue no ícone de guardar.', h('div', { class: 'botoes' },
           botao('Copiar script', async () => { avisar(await copiar(codigo) ? 'Script copiado.' : 'Não foi possível copiar. Use «Descarregar».'); }, { classe: 'primario', icone: 'copiar' }),
           botao('Descarregar apps-script.gs', () => descarregar('apps-script.gs', codigo, 'text/plain'), { icone: 'descarregar' }))),
-        h('li', null, 'Volte à folha e recarregue a página. Aparece o menu ', h('strong', null, 'Diário de Leitura'), '. Escolha ', h('strong', null, 'Configurar (1.ª vez)'), ' e autorize (a Google pede para confirmar que confia no script — é o seu).'),
+        h('li', null, 'Volte à folha e recarregue a página. Aparece o menu ', h('strong', null, 'Estás a Ler?'), '. Escolha ', h('strong', null, 'Configurar (1.ª vez)'), ' e autorize (a Google pede para confirmar que confia no script — é o seu).'),
         h('li', null, 'Aparece o ', h('strong', null, 'token de professor'), '. Copie-o para um sítio seguro (por exemplo, o gestor de palavras-passe).'),
         h('li', null, 'No editor do Apps Script: ', h('strong', null, 'Implementar › Nova implementação'), '. Na roda dentada, escolha ', h('strong', null, 'Aplicação Web'), '. Em «Executar como» escolha ', h('strong', null, 'Eu'), '; em «Quem tem acesso» escolha ', h('strong', null, 'Qualquer pessoa'), '. Carregue em Implementar e copie o URL (termina em /exec).')),
       mensagem('Se a opção «Qualquer pessoa» não aparecer, o administrador Google da escola bloqueou o acesso anónimo. Fale com o administrador ou use o modo sem servidor. Consulte o README (secção «Plano B»).', 'aviso'),
@@ -2861,7 +2861,7 @@ function formLigacao(depois) {
         res.append(mensagem('Ligação feita! Script versão ' + (p.versao || '?') + (r.turmas && r.turmas.length ? '. Encontrámos ' + r.turmas.length + ' turma(s) na folha.' : '.'), 'ok'));
         if (depois) setTimeout(depois, 1200);
       } catch (e) {
-        const extra = e.codigo === 'rede' || e.codigo === 'resposta_invalida' ? ' Teste: abra o URL numa janela anónima do navegador. Deve ver uma mensagem do Diário de Leitura. Se lhe pedir para iniciar sessão, a implantação não está com acesso «Qualquer pessoa».' : '';
+        const extra = e.codigo === 'rede' || e.codigo === 'resposta_invalida' ? ' Teste: abra o URL numa janela anónima do navegador. Deve ver uma mensagem da app «Estás a Ler?». Se lhe pedir para iniciar sessão, a implantação não está com acesso «Qualquer pessoa».' : '';
         res.append(mensagem(mensagemErro(e) + extra, 'erro'));
       }
     });
@@ -2992,7 +2992,7 @@ ECRAS['prof-codigos'] = async (c, { turma }) => {
     mensagem('Imprima ou anote esta lista agora: os códigos não voltam a ser mostrados (só fica guardada uma versão cifrada). Escreva o nome de cada aluno à mão, no papel. Se um código se perder, gere um novo na página da turma.', 'aviso'),
     h('div', { class: 'botoes' }, botao('Imprimir', () => {
       const area = document.getElementById('impressao');
-      area.replaceChildren(h('h1', null, "Diário de Leitura 10'"), h('p', null, E.meta.url ? 'Abre o link de convite da turma e escreve o teu código pessoal.' : 'No dispositivo da turma: «Não tenho link» › código da turma ' + turma + ' › código pessoal.'), tabela());
+      area.replaceChildren(h('h1', null, "Estás a Ler?"), h('p', null, E.meta.url ? 'Abre o link de convite da turma e escreve o teu código pessoal.' : 'No dispositivo da turma: «Não tenho link» › código da turma ' + turma + ' › código pessoal.'), tabela());
       window.print();
     }, { classe: 'primario', icone: 'imprimir' }), botao('Concluído', () => { E.codigosGerados = null; ir('prof-turma', { turma }); })),
     h('div', { class: 'tabela-envolvente', tabindex: '0', role: 'region', 'aria-label': 'Códigos gerados' }, tabela()));
@@ -3244,7 +3244,7 @@ async function carregarExemplo() {
 async function arrancar() {
   const main = document.getElementById('principal');
   if (!window.indexedDB) { main.replaceChildren(...titulo('Não é possível guardar dados'), mensagem('Este navegador não permite guardar dados (pode estar em modo privado). Abra a app numa janela normal.', 'erro')); return; }
-  if (!window.crypto || !crypto.subtle) { main.replaceChildren(...titulo("Diário de Leitura 10'"), mensagem(ERROS.sem_cripto, 'erro')); return; }
+  if (!window.crypto || !crypto.subtle) { main.replaceChildren(...titulo("Estás a Ler?"), mensagem(ERROS.sem_cripto, 'erro')); return; }
   try { await abrirRaiz(); } catch (e) { main.replaceChildren(...titulo('Não é possível guardar dados'), mensagem('O armazenamento do navegador não está disponível (modo privado ou espaço cheio).', 'erro')); return; }
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('./sw.js').catch(() => { });
