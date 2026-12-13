@@ -1,6 +1,6 @@
-# Diário de Leitura 10'
+# Estás a Ler?
 
-App para o projeto **10 Minutos a Ler** do Plano Nacional de Leitura. No momento de leitura escolhido pela escola, cada aluno lê o livro que quiser. No fim, regista em menos de 30 segundos:
+Diário de leitura para a escola. No momento de leitura escolhido pela escola, cada aluno lê o livro que quiser. No fim, regista em menos de 30 segundos:
 
 - a página em que parou;
 - como correu a leitura (de 1 a 5 estrelas);
@@ -8,7 +8,7 @@ App para o projeto **10 Minutos a Ler** do Plano Nacional de Leitura. No momento
 
 A turma tem um mural comum, sem rankings. O professor acompanha a turma, recebe alertas pensados para conversar com o aluno (não para castigar), recomenda livros e modera o que os alunos escrevem.
 
-- **Versão:** 1.0.0 · esquema de dados 1
+- **Versão:** 1.0.1 · esquema de dados 1
 - **Sem dependências externas:** um único `index.html`, sem bibliotecas, CDN, tipos de letra remotos nem analytics.
 - **Público:** alunos do 5.º ao 12.º ano, professores e professores bibliotecários.
 
@@ -59,8 +59,8 @@ A app tem um assistente com estes passos e o botão **Copiar script**.
 2. Na folha, abra **Extensões › Apps Script**.
    - Apague o código de exemplo.
    - Cole o conteúdo de `apps-script.gs` e guarde.
-3. Volte à folha e recarregue a página. Aparece o menu **Diário de Leitura**.
-4. Escolha **Diário de Leitura › Configurar (1.ª vez)** e autorize o script.
+3. Volte à folha e recarregue a página. Aparece o menu **Estás a Ler?**.
+4. Escolha **Estás a Ler? › Configurar (1.ª vez)** e autorize o script.
    - Se o Google avisar que a app não foi verificada: é o seu próprio script. Escolha **Avançadas** e depois a opção para continuar.
    - No fim aparece o **token de professor**. Guarde-o como uma palavra-passe.
 5. No editor do Apps Script, abra **Implementar › Nova implementação** e configure:
