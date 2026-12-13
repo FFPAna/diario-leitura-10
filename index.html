@@ -263,7 +263,7 @@ function onOpen() {
   try {
     SpreadsheetApp.getUi().createMenu('Estás a Ler?')
       .addItem('Configurar (1.ª vez)', 'configurar')
-      .addItem('Gerar novo token de professor', 'novoToken')
+      .addItem('Gerar novo token de professor/mediador', 'novoToken')
       .addItem('Verificar separadores', 'verificarSeparadores')
       .addToUi();
   } catch (e) { /* sem interface (ex.: execução pelo editor) */ }
@@ -279,7 +279,7 @@ function configurar() {
   if (!props.getProperty('prof')) {
     novoToken();
   } else {
-    mostrar('A folha já estava configurada. Os separadores foram verificados.\n\nSe perdeu o token de professor, use «Gerar novo token de professor».');
+    mostrar('A folha já estava configurada. Os separadores foram verificados.\n\nSe perdeu o token de professor/mediador, use «Gerar novo token de professor/mediador».');
   }
 }
 
@@ -289,7 +289,7 @@ function novoToken() {
   if (!props.getProperty('pepper')) props.setProperty('pepper', aleatorioHex(32));
   var token = aleatorioHex(24);
   props.setProperty('prof', hash('prof|' + token));
-  mostrar('TOKEN DE PROFESSOR (copie agora — não volta a ser mostrado):\n\n' + token +
+  mostrar('TOKEN DE PROFESSOR/MEDIADOR (copie agora — não volta a ser mostrado):\n\n' + token +
           '\n\nCole-o na app, no assistente de configuração, junto com o URL da aplicação Web.');
 }
 
@@ -1028,7 +1028,7 @@ function migrar(dados, deVersao) {
  */
 
 // ============================================================ CONFIG
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.0.2';
 const SCHEMA_VERSION = 1;
 const ONLINE_ENRICHMENT = true;          // false: nunca contacta a Open Library nem a Google Books
 const JITTER_MAX_MS = 20000;             // espera aleatória antes do 1.º envio (evita 28 pedidos no mesmo segundo)
@@ -1050,15 +1050,15 @@ const STORES = { meta: 'chave', livros: 'chave', estantes: 'chave', sessoes: 'id
   turmas: 'turma', alunos: 'alunoId', fila: 'chave', cache: 'chave', capasLocais: 'livroId' };
 const ERROS = {
   rede: 'Sem ligação ao servidor. Ficou tudo guardado no dispositivo e será enviado mais tarde.',
-  credencial_invalida: 'O código não foi aceite. Confirma-o com o teu professor.',
+  credencial_invalida: 'O código não foi aceite. Confirma-o com o teu professor/mediador.',
   bloqueado_temporariamente: 'Houve demasiadas tentativas erradas. Espera 10 minutos e tenta de novo.',
-  turma_arquivada: 'Esta turma foi arquivada pelo professor. Já não é possível enviar registos.',
+  turma_arquivada: 'Este grupo foi arquivado pelo professor/mediador. Já não é possível enviar registos.',
   servidor_ocupado: 'O servidor está ocupado. Vamos tentar outra vez daqui a pouco.',
   servidor_nao_configurado: 'O servidor ainda não foi configurado (falta executar «Configurar» na folha).',
   folha_nao_configurada: 'Faltam separadores na folha. Na folha, use o menu «Estás a Ler?» › Verificar separadores.',
-  resposta_invalida: 'O servidor respondeu de forma inesperada. Se é professor, confirme que a aplicação Web tem acesso «Qualquer pessoa».',
-  acao_desconhecida: 'O script da folha está desatualizado. O professor deve copiar o script novo.',
-  turma_invalida: 'O código da turma não é válido (use letras, números e hífen).',
+  resposta_invalida: 'O servidor respondeu de forma inesperada. Se é professor/mediador, confirme que a aplicação Web tem acesso «Qualquer pessoa».',
+  acao_desconhecida: 'O script da folha está desatualizado. O professor/mediador deve copiar o script novo.',
+  turma_invalida: 'O código do grupo não é válido (use letras, números e hífen).',
   codigo_invalido: 'O código tem de ter 6 caracteres.',
   colisao: 'Código repetido. Tente outra vez.',
   pedido_grande: 'Demasiados dados num só envio.',
@@ -1694,7 +1694,7 @@ function calcularAlertas(d) {
     if (nR > 0) {
       const ultimaData = ss.length ? ss[ss.length - 1].data : '';
       const falta = sessTurma.filter(dt => dt > ultimaData).length;
-      if (falta >= nR) alertas.push({ alunoId: a.alunoId, tipo: 'sem_registo', texto: ss.length ? 'Sem registos nas últimas ' + falta + ' sessões da turma.' : 'Ainda não fez nenhum registo (' + falta + ' sessões da turma).' });
+      if (falta >= nR) alertas.push({ alunoId: a.alunoId, tipo: 'sem_registo', texto: ss.length ? 'Sem registos nas últimas ' + falta + ' sessões do grupo.' : 'Ainda não fez nenhum registo (' + falta + ' sessões do grupo).' });
     }
   }
   return alertas;
@@ -1865,12 +1865,12 @@ function celulaCsv(v) {
 function csv(linhas) { return '﻿' + linhas.map(l => l.map(celulaCsv).join(';')).join('\r\n'); }
 function csvSessoes(d) {
   const nomes = new Map(d.alunos.map(a => [a.alunoId, a.alcunha]));
-  return csv([['Turma', 'Alcunha', 'Livro', 'Autor', 'Data', 'Página', 'Estrelas', 'Frase', 'Partilhada']].concat(
+  return csv([['Grupo', 'Alcunha', 'Livro', 'Autor', 'Data', 'Página', 'Estrelas', 'Frase', 'Partilhada']].concat(
     d.sessoes.map(s => { const l = d.livros.get(s.livroId) || {}; return [d.turma.turma, nomes.get(s.alunoId) || '', l.titulo || '', l.autor || '', s.data, s.pagina, s.estrelas, s.frase || '', s.partilhar ? 'sim' : 'não']; })));
 }
 function csvLeituras(d) {
   const nomes = new Map(d.alunos.map(a => [a.alunoId, a.alcunha]));
-  return csv([['Turma', 'Alcunha', 'Livro', 'Autor', 'Estado', 'Página atual', 'Total de páginas', 'Início', 'Fim', 'Classificação final']].concat(
+  return csv([['Grupo', 'Alcunha', 'Livro', 'Autor', 'Estado', 'Página atual', 'Total de páginas', 'Início', 'Fim', 'Classificação final']].concat(
     d.estantes.map(e => { const l = d.livros.get(e.livroId) || {}; return [d.turma.turma, nomes.get(e.alunoId) || '', l.titulo || '', l.autor || '', ESTADO_SING[e.estado], e.paginaAtual, e.paginasTotal, e.inicio, e.fim, e.classifFinal]; })));
 }
 function descarregar(nome, conteudo, tipo) {
@@ -2084,7 +2084,7 @@ async function comEspera(btn, fn) {
 // ============================================================ INTERFACE — navegação
 const NAV = {
   aluno: [['hoje', 'Hoje', 'casa'], ['estante', 'Estante', 'livros'], ['mural', 'Mural', 'pessoas'], ['mais', 'Mais', 'menu']],
-  professor: [['prof-turmas', 'Turmas', 'grelha'], ['prof-painel', 'Painel', 'grafico'], ['prof-moderacao', 'Moderação', 'escudo'], ['prof-mais', 'Mais', 'menu']]
+  professor: [['prof-turmas', 'Grupos', 'grelha'], ['prof-painel', 'Painel', 'grafico'], ['prof-moderacao', 'Moderação', 'escudo'], ['prof-mais', 'Mais', 'menu']]
 };
 const GRUPO = { registar: 'hoje', adicionar: 'estante', livro: 'estante', recomendacoes: 'hoje', historico: 'mais', dados: 'mais', sobre: 'mais',
   'prof-turma': 'prof-turmas', 'prof-codigos': 'prof-turmas', 'prof-aluno': 'prof-painel', 'prof-sugerir': 'prof-painel', 'prof-ligacao': 'prof-mais' };
@@ -2106,7 +2106,7 @@ function desenharMarca() {
   const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg');
   s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ic'); s.setAttribute('aria-hidden', 'true');
   const p = document.createElementNS(ns, 'path'); p.setAttribute('d', 'M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z'); s.append(p);
-  const quem = E.perfil ? (E.perfil.tipo === 'professor' ? 'Professor' : E.perfil.alcunha || '') + (E.perfil.exemplo ? ' (exemplo)' : '') : '';
+  const quem = E.perfil ? (E.perfil.tipo === 'professor' ? 'Professor/mediador' : E.perfil.alcunha || '') + (E.perfil.exemplo ? ' (exemplo)' : '') : '';
   m.replaceChildren(s, h('span', null, "Estás a Ler?", quem ? h('span', { class: 'vh' }, ' — perfil: ' + quem) : null));
 }
 function desenharEstadoSinc() {
@@ -2123,8 +2123,8 @@ function desenharEstadoSinc() {
   b.replaceChildren(icone(ic, 'peq'), h('span', null, t));
   b.setAttribute('aria-label', 'Estado do envio: ' + t + '. Ver detalhes.');
   b.onclick = () => dialogo('Estado do envio', h('div', null,
-    h('p', null, st === 'local' ? 'Este perfil funciona só neste dispositivo (sem servidor). Para entregar os dados ao professor, use Mais › Os meus dados › Exportar.'
-      : p ? 'Há ' + p + ' registo(s) guardado(s) no dispositivo à espera de envio. Não é preciso fazer nada: são enviados quando houver ligação.' : 'Todos os registos foram enviados para a folha do professor.'),
+    h('p', null, st === 'local' ? 'Este perfil funciona só neste dispositivo (sem servidor). Para entregar os dados ao professor/mediador, use Mais › Os meus dados › Exportar.'
+      : p ? 'Há ' + p + ' registo(s) guardado(s) no dispositivo à espera de envio. Não é preciso fazer nada: são enviados quando houver ligação.' : 'Todos os registos foram enviados para a folha do professor/mediador.'),
     E.sinc.mensagem ? mensagem(E.sinc.mensagem, st === 'erro' ? 'erro' : 'aviso') : null),
     E.meta.url ? [{ texto: 'Fechar', valor: null }, { texto: 'Enviar agora', valor: 'env', classe: 'primario' }] : null).then(v => { if (v === 'env') Sinc.agendar(false); });
 }
@@ -2192,23 +2192,23 @@ ECRAS.perfis = async (c) => {
     c.append(h('h2', null, 'Quem está a usar a app?'));
     c.append(h('ul', { class: 'lista' }, perfis.map(p => h('li', null, h('button', { type: 'button', class: 'btn grande', style: 'justify-content:flex-start;margin-bottom:.5rem', onclick: () => abrirPerfil(p) },
       icone(p.tipo === 'professor' ? 'cadeado' : 'livros'),
-      (p.tipo === 'professor' ? 'Professor' : p.alcunha || 'Aluno') + (p.turma ? ' · ' + (p.nomeTurma || p.turma) : '') + (p.exemplo ? ' (exemplo)' : ''))))));
+      (p.tipo === 'professor' ? 'Professor/mediador' : p.alcunha || 'Leitor') + (p.turma ? ' · ' + (p.nomeTurma || p.turma) : '') + (p.exemplo ? ' (exemplo)' : ''))))));
   }
   const link = h('input', { type: 'url', inputmode: 'url', autocomplete: 'off', placeholder: 'https://…#c=…' });
   c.append(h('h2', null, perfis.length ? 'Adicionar outro perfil' : 'Começar'),
-    h('div', { class: 'cartao' }, h('h3', null, 'Sou aluno'),
-      h('p', null, 'Abre o link de convite que o teu professor partilhou. Se o tiveres copiado, cola-o aqui:'),
+    h('div', { class: 'cartao' }, h('h3', null, 'Sou leitor'),
+      h('p', null, 'Abre o link de convite que o teu professor/mediador partilhou. Se o tiveres copiado, cola-o aqui:'),
       campo('Link de convite', link),
-      h('div', { class: 'botoes' }, botao('Continuar', () => { const r = lerConvite(link.value); if (r) ir('convite'); else avisar('Este link não é um convite válido. Pede ao professor que o envie de novo.'); }, { classe: 'primario' }),
-        botao('Não tenho link (dispositivo da turma)', () => ir('entrar-codigo')))),
-    h('div', { class: 'cartao' }, h('h3', null, 'Sou professor'),
-      h('p', null, 'Crie as turmas, gere os códigos dos alunos e acompanhe as leituras.'),
-      botao('Criar perfil de professor', async () => {
-        const p = { id: uuid(), tipo: 'professor', alcunha: 'Professor', turmas: [], criadoEm: agoraIso() };
+      h('div', { class: 'botoes' }, botao('Continuar', () => { const r = lerConvite(link.value); if (r) ir('convite'); else avisar('Este link não é um convite válido. Pede ao professor/mediador que o envie de novo.'); }, { classe: 'primario' }),
+        botao('Não tenho link (dispositivo do grupo)', () => ir('entrar-codigo')))),
+    h('div', { class: 'cartao' }, h('h3', null, 'Sou professor/mediador'),
+      h('p', null, 'Crie os grupos, gere os códigos dos leitores e acompanhe as leituras.'),
+      botao('Criar perfil de professor/mediador', async () => {
+        const p = { id: uuid(), tipo: 'professor', alcunha: 'Professor/mediador', turmas: [], criadoEm: agoraIso() };
         await guardarPerfil(p); await abrirPerfil(p);
       }, { classe: 'primario' })),
     h('div', { class: 'botoes' }, botao('Ver com dados de exemplo', ev => comEspera(ev.currentTarget, carregarExemplo)), botao('Sobre e privacidade', () => ir('sobre-inicial'))),
-    perfis.length ? h('details', null, h('summary', null, 'Apagar dados'), h('p', null, 'Apaga todos os perfis e registos guardados neste navegador. Os dados já enviados para a folha do professor não são apagados.'),
+    perfis.length ? h('details', null, h('summary', null, 'Apagar dados'), h('p', null, 'Apaga todos os perfis e registos guardados neste navegador. Os dados já enviados para a folha do professor/mediador não são apagados.'),
       botao('Apagar todos os dados deste dispositivo', async () => { if (await confirmar('Apagar tudo?', 'Todos os perfis e registos deste dispositivo serão apagados. Esta ação não pode ser desfeita.', 'Apagar tudo', true)) { await apagarTudo(); location.reload(); } }, { classe: 'perigo', icone: 'lixo' })) : null,
     h('p', { class: 'subtil pequeno' }, 'Versão ' + APP_VERSION));
 };
@@ -2229,7 +2229,7 @@ function campoDispositivo() {
   const nome = 'disp' + Math.random().toString(36).slice(2, 6);
   const fs = h('fieldset', { class: 'opcoes-radio' }, h('legend', null, 'Este dispositivo é…'),
     h('label', null, h('input', { type: 'radio', name: nome, value: 'pessoal', checked: true }), h('span', null, 'Só meu (o meu telemóvel ou tablet)')),
-    h('label', null, h('input', { type: 'radio', name: nome, value: 'partilhado' }), h('span', null, 'Partilhado com outros alunos (pede o código sempre que abrires)')));
+    h('label', null, h('input', { type: 'radio', name: nome, value: 'partilhado' }), h('span', null, 'Partilhado com outros leitores (pede o código sempre que abrires)')));
   fs.valor = () => fs.querySelector('input:checked').value;
   return fs;
 }
@@ -2241,13 +2241,13 @@ ECRAS.convite = async (c) => {
   const cv = E.convite;
   if (!cv) return ir('perfis', {}, true);
   const cod = campoCodigo(), disp = campoDispositivo(), erro = h('div', { role: 'alert' });
-  c.append(...titulo('Entrar na turma ' + cv.nomeTurma, 'Escreve o código de 6 caracteres que o professor te deu.'),
+  c.append(...titulo('Entrar no grupo ' + cv.nomeTurma, 'Escreve o código de 6 caracteres que o professor/mediador te deu.'),
     h('form', { onsubmit: async ev => {
       ev.preventDefault(); erro.replaceChildren();
       const codigo = cod.value.toUpperCase().trim();
-      if (!new RegExp('^[' + ALFABETO_CODIGO + ']{6}$').test(codigo)) { erro.append(mensagem('O código tem 6 caracteres (letras e números). Confirma-o no papel que o professor te deu.', 'erro')); cod.focus(); return; }
+      if (!new RegExp('^[' + ALFABETO_CODIGO + ']{6}$').test(codigo)) { erro.append(mensagem('O código tem 6 caracteres (letras e números). Confirma-o no papel que o professor/mediador te deu.', 'erro')); cod.focus(); return; }
       await comEspera(ev.submitter, () => entrarComConvite(cv, codigo, disp.valor(), erro));
-    } }, campo('Código pessoal', cod, 'Não precisas de escrever o teu nome. Na turma vais aparecer com uma alcunha.'), disp, erro,
+    } }, campo('Código pessoal', cod, 'Não precisas de escrever o teu nome. No grupo vais aparecer com uma alcunha.'), disp, erro,
       h('button', { type: 'submit', class: 'btn primario grande' }, 'Entrar')),
     botaoVoltar('perfis'));
 };
@@ -2278,14 +2278,14 @@ async function entrarComConvite(cv, codigo, dispositivo, erroEl) {
 ECRAS['entrar-codigo'] = async (c) => {
   const turma = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false' });
   const cod = campoCodigo(), disp = campoDispositivo(), erro = h('div', { role: 'alert' });
-  c.append(botaoVoltar('perfis'), ...titulo('Entrar sem link', 'Para dispositivos da turma ou quando não há Internet.'),
+  c.append(botaoVoltar('perfis'), ...titulo('Entrar sem link', 'Para dispositivos do grupo ou quando não há Internet.'),
     h('form', { onsubmit: async ev => {
       ev.preventDefault(); erro.replaceChildren();
       const t = turma.value.trim(), codigo = cod.value.toUpperCase().trim();
-      if (!/^[A-Za-z0-9-]{2,20}$/.test(t)) { erro.append(mensagem('Escreve o código da turma (ex.: 7B-2026).', 'erro')); turma.focus(); return; }
+      if (!/^[A-Za-z0-9-]{2,20}$/.test(t)) { erro.append(mensagem('Escreve o código do grupo (ex.: 7B-2026).', 'erro')); turma.focus(); return; }
       if (!new RegExp('^[' + ALFABETO_CODIGO + ']{6}$').test(codigo)) { erro.append(mensagem('O código pessoal tem 6 caracteres.', 'erro')); cod.focus(); return; }
       await comEspera(ev.submitter, () => entrarSemLink(t, codigo, disp.valor(), erro));
-    } }, campo('Código da turma', turma, 'Exemplo: 7B-2026. Está no papel com o teu código.'), campo('Código pessoal', cod), disp, erro,
+    } }, campo('Código do grupo', turma, 'Exemplo: 7B-2026. Está no papel com o teu código.'), campo('Código pessoal', cod), disp, erro,
       h('button', { type: 'submit', class: 'btn primario grande' }, 'Entrar')));
 };
 async function entrarSemLink(turma, codigo, dispositivo, erroEl) {
@@ -2303,7 +2303,7 @@ async function entrarSemLink(turma, codigo, dispositivo, erroEl) {
     } finally { a.db.close(); }
     if (encontrado) break;
   }
-  if (!encontrado && !await confirmar('Código não encontrado neste dispositivo', 'Não há nenhum professor com este código neste dispositivo. Podes continuar: os teus registos ficam só aqui e depois exportas um ficheiro para o professor (Mais › Os meus dados).', 'Continuar assim')) return;
+  if (!encontrado && !await confirmar('Código não encontrado neste dispositivo', 'Não há nenhum professor/mediador com este código neste dispositivo. Podes continuar: os teus registos ficam só aqui e depois exportas um ficheiro para o professor/mediador (Mais › Os meus dados).', 'Continuar assim')) return;
   const p = { id: uuid(), tipo: 'aluno', alcunha: encontrado ? encontrado.alcunha : 'Leitor', turma, nomeTurma, dispositivo, codigoHash, alunoId: encontrado ? encontrado.alunoId : '', criadoEm: agoraIso() };
   await guardarPerfil(p);
   const arm = await abrirArmazem(p);
@@ -2329,7 +2329,7 @@ ECRAS['desbloquear-aluno'] = async (c) => {
 
 function avisosDoPerfil() {
   const m = E.meta, out = [];
-  if (m.arquivada) out.push(mensagem('Esta turma foi arquivada pelo professor. Podes consultar o teu diário, mas os registos novos já não são enviados.', 'aviso'));
+  if (m.arquivada) out.push(mensagem('Este grupo foi arquivado pelo professor/mediador. Podes consultar o teu diário, mas os registos novos já não são enviados.', 'aviso'));
   else if (m.url && !m.validado) out.push(mensagem('O teu código ainda não foi confirmado pelo servidor. Os registos ficam guardados e serão enviados quando houver ligação.', 'aviso'));
   return out;
 }
@@ -2340,7 +2340,7 @@ ECRAS.hoje = async (c) => {
   const sessoesHoje = (await E.arm.list('sessoes')).filter(s => s.data === hojeIso());
   const recs = (await E.arm.list('recomendacoes')).filter(r => !r.lidaEm);
   c.append(...titulo('Olá, ' + (E.meta.alcunha || E.perfil.alcunha || 'leitor') + '!', fmtDiaLongo.format(new Date())), ...avisosDoPerfil());
-  if (recs.length) c.append(h('div', { class: 'cartao destaque' }, h('p', null, icone('mensagem', 'peq'), ' ', recs.length === 1 ? 'O teu professor recomendou-te um livro.' : 'O teu professor recomendou-te ' + recs.length + ' livros.'), botao('Ver recomendação', () => ir('recomendacoes'))));
+  if (recs.length) c.append(h('div', { class: 'cartao destaque' }, h('p', null, icone('mensagem', 'peq'), ' ', recs.length === 1 ? 'O teu professor/mediador recomendou-te um livro.' : 'O teu professor/mediador recomendou-te ' + recs.length + ' livros.'), botao('Ver recomendação', () => ir('recomendacoes'))));
   c.append(h('h2', null, 'A ler agora'));
   if (!aLer.length) {
     c.append(mensagem(itens.some(x => x.e.estado === 'quero_ler') ? 'Não tens nenhum livro em leitura. Escolhe um da tua lista «Quero ler» ou adiciona um livro novo.' : 'Ainda não tens nenhum livro em leitura. Começa por adicionar o livro que estás a ler.'));
@@ -2376,7 +2376,7 @@ ECRAS.registar = async (c, { livroId }) => {
   const somar = n => () => { const v = (Number(pag.value) || minimo) + n; pag.value = String(total ? Math.min(v, total) : v); pag.focus(); };
   const est = campoEstrelas('Como correu a leitura de hoje?', existente ? existente.estrelas : 0);
   const frase = h('textarea', { maxlength: String(LIMITE.frase), rows: '3' }); frase.value = existente ? existente.frase || '' : '';
-  const part = caixa(E.meta.moderacaoPrevia === false ? 'Mostrar esta frase à turma, no mural' : 'Mostrar esta frase à turma (o professor lê primeiro)', { marcado: existente ? !!existente.partilhar : false });
+  const part = caixa(E.meta.moderacaoPrevia === false ? 'Mostrar esta frase ao grupo, no mural' : 'Mostrar esta frase ao grupo (o professor/mediador lê primeiro)', { marcado: existente ? !!existente.partilhar : false });
   const erro = h('div', { role: 'alert' });
   c.append(botaoVoltar('hoje'), ...titulo(existente ? 'Corrigir o registo de hoje' : 'Registar a leitura de hoje', l.titulo),
     h('form', { novalidate: true, onsubmit: async ev => {
@@ -2412,7 +2412,7 @@ async function terminarLivro(livroId, abandonar) {
   const erro = h('div', { role: 'alert' });
   const conteudo = h('div', null,
     abandonar ? h('p', null, 'Deixar um livro também faz parte de ser leitor. Talvez outro livro seja o certo para agora.') : h('p', null, 'Parabéns por terminares «' + l.titulo + '»!'),
-    est, campo('A tua opinião (opcional)', ta, E.meta.moderacaoPrevia === false ? 'Aparece no mural da turma com a tua alcunha.' : 'O professor lê antes de aparecer no mural da turma, com a tua alcunha.'),
+    est, campo('A tua opinião (opcional)', ta, E.meta.moderacaoPrevia === false ? 'Aparece no mural do grupo com a tua alcunha.' : 'O professor/mediador lê antes de aparecer no mural do grupo, com a tua alcunha.'),
     contadorCaracteres(ta, 500), erro);
   const v = await dialogo(abandonar ? 'Deixar este livro' : 'Terminar o livro', conteudo, [
     { texto: 'Cancelar', valor: null },
@@ -2432,7 +2432,7 @@ ECRAS.estante = async (c, { sep = 'a_ler' }) => {
     (id, teclado) => { E.params = { sep: id }; history.replaceState({ ecra: 'estante', params: E.params }, ''); redesenhar().then(() => { if (teclado) document.getElementById('sep-' + id).focus(); }); }));
   const lista = itens.filter(x => x.e.estado === sep);
   const painel = h('div', { id: 'painel-sep', role: 'tabpanel', 'aria-labelledby': 'sep-' + sep });
-  if (!lista.length) painel.append(mensagem({ a_ler: 'Nenhum livro em leitura.', lido: 'Ainda não terminaste nenhum livro — está tudo bem, cada um ao seu ritmo.', abandonado: 'Nenhum livro deixado.', quero_ler: 'A tua lista está vazia. No mural vês o que a turma está a ler.' }[sep]));
+  if (!lista.length) painel.append(mensagem({ a_ler: 'Nenhum livro em leitura.', lido: 'Ainda não terminaste nenhum livro — está tudo bem, cada um ao seu ritmo.', abandonado: 'Nenhum livro deixado.', quero_ler: 'A tua lista está vazia. No mural vês o que o grupo está a ler.' }[sep]));
   painel.append(h('ul', { class: 'lista' }, lista.map(({ e, l }) => h('li', { class: 'cartao' },
     h('div', { class: 'livro-linha' }, capa(l, '', capas.get(l.livroId)), h('div', { class: 'info' },
       h('button', { type: 'button', class: 'ligacao-cartao titulo', onclick: () => ir('livro', { livroId: l.livroId }) }, l.titulo),
@@ -2459,7 +2459,7 @@ ECRAS.livro = async (c, { livroId }) => {
     const f = ev.target.files[0]; if (!f) return;
     await comEspera(null, async () => { await E.arm.put('capasLocais', { livroId, blob: await reduzirImagem(f) }); avisar('Capa guardada neste dispositivo.'); redesenhar(); });
   } });
-  const estadoMod = s => !s.partilhar || !s.frase ? null : s.estadoModeracao === 'aprovada' ? h('span', { class: 'etiqueta ok' }, 'No mural') : s.estadoModeracao === 'oculta' ? h('span', { class: 'etiqueta' }, 'Não publicada') : h('span', { class: 'etiqueta info' }, 'À espera do professor');
+  const estadoMod = s => !s.partilhar || !s.frase ? null : s.estadoModeracao === 'aprovada' ? h('span', { class: 'etiqueta ok' }, 'No mural') : s.estadoModeracao === 'oculta' ? h('span', { class: 'etiqueta' }, 'Não publicada') : h('span', { class: 'etiqueta info' }, 'À espera do professor/mediador');
   c.append(botaoVoltar('estante', { sep: e.estado }),
     h('div', { class: 'livro-linha' }, capa(l, 'grande', foto && foto.blob), h('div', { class: 'info' },
       h('h1', { tabindex: '-1' }, l.titulo), h('p', { class: 'subtil' }, l.autor),
@@ -2474,7 +2474,7 @@ ECRAS.livro = async (c, { livroId }) => {
       e.estado === 'quero_ler' ? botao('Começar a ler', async () => { await mudarEstado(livroId, 'a_ler'); ir('hoje'); }, { classe: 'primario' }) : null,
       e.estado === 'lido' || e.estado === 'abandonado' ? botao(op ? 'Editar a minha opinião' : 'Dar a minha opinião', () => terminarLivro(livroId, e.estado === 'abandonado')) : null),
     op && op.texto ? h('div', { class: 'cartao' }, h('h2', { style: 'margin-top:0' }, 'A minha opinião'), estrelasVer(op.estrelas), h('p', { class: 'citacao' }, op.texto),
-      op.estado === 'aprovada' ? h('span', { class: 'etiqueta ok' }, 'No mural') : op.estado === 'oculta' ? h('span', { class: 'etiqueta' }, 'Não publicada') : h('span', { class: 'etiqueta info' }, 'À espera do professor')) : null,
+      op.estado === 'aprovada' ? h('span', { class: 'etiqueta ok' }, 'No mural') : op.estado === 'oculta' ? h('span', { class: 'etiqueta' }, 'Não publicada') : h('span', { class: 'etiqueta info' }, 'À espera do professor/mediador')) : null,
     h('h2', null, 'Histórico'),
     ss.length ? h('ul', { class: 'lista' }, ss.map(s => h('li', { class: 'cartao' },
       h('div', null, h('strong', null, dia(s.data)), ' · página ' + s.pagina + ' · ', estrelasVer(s.estrelas)),
@@ -2519,8 +2519,8 @@ ECRAS.adicionar = async (c) => {
     const norm = s => String(s || '').toLocaleLowerCase('pt').normalize('NFD').replace(/[̀-ͯ]/g, '');
     const isbn = normalizarIsbn(t);
     const locais = daTurma.filter(l => isbn ? l.isbn === isbn : (norm(l.titulo).includes(norm(t)) || norm(l.autor).includes(norm(t)))).slice(0, 10);
-    resultados.append(mostrar(locais, 'Na tua turma', 'já lido por colegas') || '');
-    if (!ONLINE_ENRICHMENT) { if (!locais.length) resultados.append(mensagem('Não encontrámos na turma. Escreve os dados do livro em baixo.')); return; }
+    resultados.append(mostrar(locais, 'No teu grupo', 'já lido por colegas') || '');
+    if (!ONLINE_ENRICHMENT) { if (!locais.length) resultados.append(mensagem('Não encontrámos no grupo. Escreve os dados do livro em baixo.')); return; }
     const aguarde = h('p', { class: 'subtil' }, 'A procurar no catálogo online…'); resultados.append(aguarde);
     await comEspera(btn, async () => {
       try {
@@ -2563,7 +2563,7 @@ function formLivroManual() {
       avisar('Livro adicionado à estante.'); ir(estado.value === 'a_ler' ? 'hoje' : 'estante', { sep: estado.value });
     });
   } }, campo('Título', t), campo('Autor', a), campo('Número de páginas', p, 'Da tua edição.'), campo('ISBN (opcional)', i),
-    campo('Sinopse (opcional)', s, 'Podes colar a sinopse da contracapa. O professor revê-a antes de os colegas a verem.'),
+    campo('Sinopse (opcional)', s, 'Podes colar a sinopse da contracapa. O professor/mediador revê-a antes de os colegas a verem.'),
     h('div', { class: 'botoes' }, h('label', { class: 'btn' }, icone('camara'), 'Fotografar a capa', foto)), previa,
     campo('Onde guardar', estado), erro, h('button', { type: 'submit', class: 'btn primario grande' }, 'Adicionar à estante'));
 }
@@ -2590,13 +2590,13 @@ async function confirmarLivro(r) {
 }
 
 ECRAS.mural = async (c) => {
-  c.append(...titulo('Mural da turma', E.meta.nomeTurma || E.perfil.nomeTurma || ''));
+  c.append(...titulo('Mural do grupo', E.meta.nomeTurma || E.perfil.nomeTurma || ''));
   const zona = h('div');
   const desenharMural = async () => {
     const cache = await E.arm.get('cache', 'mural');
     const minha = new Map((await estanteDoAluno()).map(x => [x.l.livroId, x.e.estado]));
     zona.replaceChildren();
-    if (!cache || !cache.dados) { zona.append(mensagem(E.meta.url ? 'O mural ainda não foi carregado. É preciso ligação à Internet.' : 'Este perfil funciona só neste dispositivo. O mural aparece quando o professor usa a app neste mesmo dispositivo.')); return; }
+    if (!cache || !cache.dados) { zona.append(mensagem(E.meta.url ? 'O mural ainda não foi carregado. É preciso ligação à Internet.' : 'Este perfil funciona só neste dispositivo. O mural aparece quando o professor/mediador usa a app neste mesmo dispositivo.')); return; }
     const m = cache.dados;
     const filtro = h('input', { type: 'search', placeholder: 'Procurar no mural', autocomplete: 'off' });
     const lista = h('ul', { class: 'lista' });
@@ -2627,7 +2627,7 @@ ECRAS.mural = async (c) => {
       zona.append(h('h2', null, 'Frases partilhadas'), h('ul', { class: 'lista' }, m.frases.slice(-20).reverse().map(f => h('li', { class: 'cartao' },
         h('p', { class: 'citacao', style: 'margin:0 0 .3rem' }, f.frase), h('p', { class: 'subtil pequeno', style: 'margin:0' }, f.alcunha + ' · ' + (titulos.get(f.livroId) || '') + ' · ' + dia(f.data))))));
     }
-    zona.append(h('p', { class: 'subtil pequeno' }, 'Atualizado ' + relativo(cache.obtidoEm || cache.agora) + '. O mural mostra o que a turma lê, sem comparar alunos.'));
+    zona.append(h('p', { class: 'subtil pequeno' }, 'Atualizado ' + relativo(cache.obtidoEm || cache.agora) + '. O mural mostra o que o grupo lê, sem comparar leitores.'));
   };
   c.append(h('div', { class: 'botoes' }, botao('Atualizar', async ev => {
     await comEspera(ev.currentTarget, async () => { await atualizarMural(); await desenharMural(); avisar('Mural atualizado.'); });
@@ -2641,14 +2641,14 @@ ECRAS.recomendacoes = async (c) => {
   const cache = await E.arm.get('cache', 'mural');
   const livros = new Map(((cache && cache.dados && cache.dados.livros) || []).map(l => [l.livroId, l]));
   for (const l of await E.arm.list('livros')) if (!livros.has(l.livroId)) livros.set(l.livroId, l);
-  c.append(botaoVoltar('hoje'), ...titulo('Recomendações do professor'));
+  c.append(botaoVoltar('hoje'), ...titulo('Recomendações do professor/mediador'));
   if (!recs.length) c.append(mensagem('Ainda não tens recomendações.'));
   for (const r of recs) {
     const l = livros.get(r.livroId) || { titulo: 'Livro', autor: '' };
     const naEstante = await E.arm.get('estantes', r.livroId);
     c.append(h('div', { class: 'cartao' + (r.lidaEm ? '' : ' destaque') },
       h('div', { class: 'livro-linha' }, capa(l), h('div', { class: 'info' }, h('div', { class: 'titulo' }, l.titulo), h('div', { class: 'subtil' }, l.autor), h('p', { class: 'subtil pequeno' }, dia(r.criadoEm)))),
-      r.nota ? h('p', { class: 'citacao' }, h('span', { class: 'vh' }, 'Nota do professor: '), r.nota) : null,
+      r.nota ? h('p', { class: 'citacao' }, h('span', { class: 'vh' }, 'Nota do professor/mediador: '), r.nota) : null,
       h('div', { class: 'botoes' },
         naEstante && !naEstante.apagado ? h('span', { class: 'etiqueta ok' }, 'Na tua estante') : botao('Quero ler', async () => { if (!l.livroId) l.livroId = r.livroId; await guardarLivroNaEstante(l, 'quero_ler', l.paginas); await marcarRecLida(r); avisar('Está na tua lista «Quero ler».'); redesenhar(); }, { classe: 'primario', icone: 'coracao' }),
         !r.lidaEm ? botao('Já vi', async () => { await marcarRecLida(r); redesenhar(); }) : null)));
@@ -2662,13 +2662,13 @@ async function marcarRecLida(r) {
 
 ECRAS.mais = async (c) => {
   c.append(...titulo('Mais'), h('div', { class: 'menu-lista' },
-    botao('Recomendações do professor', () => ir('recomendacoes'), { icone: 'mensagem' }),
+    botao('Recomendações do professor/mediador', () => ir('recomendacoes'), { icone: 'mensagem' }),
     botao('O meu histórico de leitura', () => ir('historico'), { icone: 'livros' }),
     botao('Os meus dados (exportar, importar, apagar)', () => ir('dados'), { icone: 'descarregar' }),
     botao('Sobre e privacidade', () => ir('sobre'), { icone: 'info' }),
     E.meta.url ? botao('Enviar agora', () => { Sinc.agendar(false); avisar('A enviar…'); }, { icone: 'nuvem' }) : null,
     botao(E.perfil.dispositivo === 'partilhado' ? 'Sair (dispositivo partilhado)' : 'Trocar de perfil', sairDoPerfil, { icone: 'voltar' })),
-    h('p', { class: 'subtil pequeno' }, 'Perfil: ' + (E.meta.alcunha || E.perfil.alcunha) + ' · Turma: ' + (E.meta.nomeTurma || E.meta.turma || '—') + ' · Versão ' + APP_VERSION));
+    h('p', { class: 'subtil pequeno' }, 'Perfil: ' + (E.meta.alcunha || E.perfil.alcunha) + ' · Grupo: ' + (E.meta.nomeTurma || E.meta.turma || '—') + ' · Versão ' + APP_VERSION));
 };
 
 ECRAS.historico = async (c) => {
@@ -2695,13 +2695,13 @@ ECRAS.dados = async (c) => {
   } });
   c.append(botaoVoltar('mais'), ...titulo('Os meus dados'),
     h('div', { class: 'cartao' }, h('h2', { style: 'margin-top:0' }, 'Exportar'),
-      h('p', null, 'Guarda um ficheiro com os teus livros e registos. Serve como cópia de segurança e para entregar ao professor quando não há Internet.'),
+      h('p', null, 'Guarda um ficheiro com os teus livros e registos. Serve como cópia de segurança e para entregar ao professor/mediador quando não há Internet.'),
       botao('Exportar ficheiro', async () => { const d = await E.arm.exportAll(); descarregar('diario-leitura-' + (E.meta.alcunha || 'aluno').replace(/[^\p{L}\p{N}]+/gu, '-') + '-' + hojeIso() + '.json', JSON.stringify(d, null, 1), 'application/json'); }, { classe: 'primario', icone: 'descarregar' })),
     h('div', { class: 'cartao' }, h('h2', { style: 'margin-top:0' }, 'Importar'),
       h('p', null, 'Recupera uma cópia de segurança feita antes. Os registos repetidos não são duplicados.'),
       h('label', { class: 'btn' }, icone('carregar'), 'Escolher ficheiro', inp)),
     h('div', { class: 'cartao' }, h('h2', { style: 'margin-top:0' }, 'Apagar'),
-      h('p', null, 'Apaga este perfil deste dispositivo. O que já foi enviado para a folha do professor não é apagado (pede ao professor).'),
+      h('p', null, 'Apaga este perfil deste dispositivo. O que já foi enviado para a folha do professor/mediador não é apagado (pede ao professor/mediador).'),
       botao('Apagar este perfil', async () => {
         const pend = (await E.arm.list('fila')).length;
         if (!await confirmar('Apagar este perfil?', (pend ? 'Atenção: há ' + pend + ' registo(s) ainda não enviado(s), que se perdem. ' : '') + 'Esta ação não pode ser desfeita.', 'Apagar', true)) return;
@@ -2715,25 +2715,25 @@ function conteudoSobre() {
     h('h2', null, 'O que é'),
     h('p', null, 'Um diário para os momentos de leitura: registas a página em que paraste e como correu a leitura. Registar é rápido e não é uma avaliação. As estrelas dizem como correu a sessão, não quanto vales.'),
     h('h2', null, 'O que é guardado'),
-    h('ul', null, li('Alunos: alcunha, código da turma, livros, páginas, estrelas, frases e opiniões. Não é pedido o nome, o e-mail nem a data de nascimento.'),
+    h('ul', null, li('Leitores: alcunha, código do grupo, livros, páginas, estrelas, frases e opiniões. Não é pedido o nome, o e-mail nem a data de nascimento.'),
       li('Fotografias de capas: ficam só neste dispositivo; nunca são enviadas.'),
-      li('Professores: turmas, alcunhas dos alunos e os registos de leitura. Os códigos e o PIN são guardados apenas de forma cifrada (hash).')),
+      li('Professores/mediadores: grupos, alcunhas dos leitores e os registos de leitura. Os códigos e o PIN são guardados apenas de forma cifrada (hash).')),
     h('h2', null, 'Onde fica guardado'),
     h('ul', null, li('Neste dispositivo, no armazenamento do navegador.'),
-      li('Se a turma usa servidor: numa Folha de Cálculo Google da conta institucional do professor.'),
-      li('A correspondência entre alcunha e aluno fica com o professor, em papel, fora da app.')),
+      li('Se o grupo usa servidor: numa Folha de Cálculo Google da conta institucional do professor/mediador.'),
+      li('A correspondência entre alcunha e leitor fica com o professor/mediador, em papel, fora da app.')),
     h('h2', null, 'Quem vê o quê'),
-    h('ul', null, li('Os colegas veem no mural: os livros da turma, quantos estão a ler cada um, a média das notas finais e as opiniões e frases aprovadas pelo professor, com alcunha.'),
-      li('Os colegas não veem: páginas, estrelas das sessões, frases privadas, nem comparações entre alunos.'),
-      li('O professor vê todos os registos da sua turma.')),
+    h('ul', null, li('Os colegas veem no mural: os livros do grupo, quantos estão a ler cada um, a média das notas finais e as opiniões e frases aprovadas pelo professor/mediador, com alcunha.'),
+      li('Os colegas não veem: páginas, estrelas das sessões, frases privadas, nem comparações entre leitores.'),
+      li('O professor/mediador vê todos os registos do seu grupo.')),
     h('h2', null, 'Serviços externos'),
-    h('p', null, 'Ao procurar um livro, a app envia à Open Library (e, se o professor o configurar, à Google Books) apenas o título, autor ou ISBN escrito. Esses serviços veem o endereço de Internet do dispositivo. As capas online são carregadas a partir desses serviços. Sem Internet, tudo funciona com dados escritos à mão.'),
+    h('p', null, 'Ao procurar um livro, a app envia à Open Library (e, se o professor/mediador o configurar, à Google Books) apenas o título, autor ou ISBN escrito. Esses serviços veem o endereço de Internet do dispositivo. As capas online são carregadas a partir desses serviços. Sem Internet, tudo funciona com dados escritos à mão.'),
     h('h2', null, 'Como apagar'),
-    h('ul', null, li('Aluno: Mais › Os meus dados › Apagar este perfil.'), li('Tudo o que está neste dispositivo: no ecrã inicial, «Apagar dados».'), li('Na folha do professor: o professor pode apagar as linhas do aluno.')),
+    h('ul', null, li('Leitor: Mais › Os meus dados › Apagar este perfil.'), li('Tudo o que está neste dispositivo: no ecrã inicial, «Apagar dados».'), li('Na folha do professor/mediador: o professor/mediador pode apagar as linhas do leitor.')),
     h('h2', null, 'Limites da proteção'),
-    h('ul', null, li('O PIN do professor só impede o acesso casual a este dispositivo.'),
-      li('Quem souber o código de um aluno pode escrever no diário desse aluno. Guarda o teu código como uma palavra-passe.'),
-      li('Quem tiver o token do professor consegue ler os dados da turma. O professor deve guardá-lo como uma palavra-passe.')),
+    h('ul', null, li('O PIN do professor/mediador só impede o acesso casual a este dispositivo.'),
+      li('Quem souber o código de um leitor pode escrever no diário desse leitor. Guarda o teu código como uma palavra-passe.'),
+      li('Quem tiver o token do professor/mediador consegue ler os dados do grupo. O professor/mediador deve guardá-lo como uma palavra-passe.')),
     h('p', { class: 'subtil pequeno' }, 'Versão ' + APP_VERSION + ' · esquema de dados ' + SCHEMA_VERSION + (ONLINE_ENRICHMENT ? '' : ' · catálogos online desligados'))
   ];
 }
@@ -2745,10 +2745,10 @@ ECRAS['sobre-inicial'] = async (c) => { c.append(botaoVoltar('perfis'), ...titul
 const RE_URL_SCRIPT = /^https:\/\/script\.google\.com\/(macros|a\/macros\/[^/]+|a\/[^/]+\/macros)\/s\/[A-Za-z0-9_-]+\/exec$/;
 ERROS.url_invalido = 'O URL tem de ser o da aplicação Web: começa por https://script.google.com/ e termina em /exec.';
 ERROS.ficheiro_invalido = 'Este ficheiro não é uma exportação da app «Estás a Ler?».';
-ERROS.turma_desconhecida = 'A turma deste ficheiro não existe neste perfil de professor.';
-ERROS.aluno_desconhecido = 'O código deste aluno não pertence a nenhum aluno da turma.';
-ERROS.outra_turma = 'Este ficheiro é de outra turma.';
-ERROS.ficheiro_de_professor = 'Este ficheiro é de um professor e não pode ser importado num perfil de aluno.';
+ERROS.turma_desconhecida = 'O grupo deste ficheiro não existe neste perfil de professor/mediador.';
+ERROS.aluno_desconhecido = 'O código deste leitor não pertence a nenhum leitor do grupo.';
+ERROS.outra_turma = 'Este ficheiro é de outro grupo.';
+ERROS.ficheiro_de_professor = 'Este ficheiro é de um professor/mediador e não pode ser importado num perfil de leitor.';
 ERROS.sem_servidor = 'Este perfil funciona sem servidor.';
 ERROS.imagem_invalida = 'Não foi possível usar esta imagem.';
 
@@ -2767,7 +2767,7 @@ async function seletorTurma(aoMudar) {
   if (turmas.length === 1) return null;
   const s = h('select', { onchange: async () => { E.meta.turmaAtual = s.value; await guardarMeta(); aoMudar(); } },
     turmas.map(t => h('option', { value: t.turma, selected: t.turma === E.meta.turmaAtual }, t.nome + ' (' + t.turma + ')')));
-  return campo('Turma', s);
+  return campo('Grupo', s);
 }
 function linkConvite(t) {
   const base = location.href.split('#')[0].split('?')[0];
@@ -2777,7 +2777,7 @@ function linkConvite(t) {
 ECRAS['desbloquear-prof'] = async (c) => {
   const pin = h('input', { type: 'password', inputmode: 'numeric', autocomplete: 'current-password', maxlength: '8' });
   const erro = h('div', { role: 'alert' });
-  c.append(...titulo('Área do professor', 'Escreva o PIN deste dispositivo.'),
+  c.append(...titulo('Área do professor/mediador', 'Escreva o PIN deste dispositivo.'),
     h('form', { onsubmit: async ev => {
       ev.preventDefault(); erro.replaceChildren();
       if ((E.falhasPin || 0) >= 5 && Date.now() - E.ultimaFalhaPin < 30000) { erro.append(mensagem('Demasiadas tentativas. Aguarde 30 segundos.', 'erro')); return; }
@@ -2786,8 +2786,8 @@ ECRAS['desbloquear-prof'] = async (c) => {
       E.falhasPin = 0; E.profDesbloqueado = true; E.ultimaAtividade = Date.now(); ir(ecraInicial(), {}, true);
     } }, campo('PIN', pin), erro, h('button', { type: 'submit', class: 'btn primario grande' }, icone('cadeado'), 'Entrar')),
     h('details', null, h('summary', null, 'Esqueci o PIN'),
-      h('p', null, 'O PIN não pode ser recuperado. Pode apagar este perfil de professor deste dispositivo e configurá-lo de novo com o mesmo URL e token: os dados da folha não se perdem.'),
-      botao('Apagar este perfil de professor', async () => { if (await confirmar('Apagar o perfil de professor?', 'Os dados guardados apenas neste dispositivo perdem-se. Os dados da folha Google mantêm-se.', 'Apagar', true)) { await apagarPerfil(E.perfil); sairDoPerfil(); } }, { classe: 'perigo' })),
+      h('p', null, 'O PIN não pode ser recuperado. Pode apagar este perfil de professor/mediador deste dispositivo e configurá-lo de novo com o mesmo URL e token: os dados da folha não se perdem.'),
+      botao('Apagar este perfil de professor/mediador', async () => { if (await confirmar('Apagar o perfil de professor/mediador?', 'Os dados guardados apenas neste dispositivo perdem-se. Os dados da folha Google mantêm-se.', 'Apagar', true)) { await apagarPerfil(E.perfil); sairDoPerfil(); } }, { classe: 'perigo' })),
     botao('Voltar', sairDoPerfil, { classe: 'discreto', icone: 'voltar' }));
 };
 
@@ -2795,12 +2795,12 @@ ECRAS['prof-assistente'] = async (c, { passo = 'modo' }) => {
   const passos = { modo: 1, script: 2, ligacao: 3, pin: 4 };
   c.append(h('p', { class: 'subtil' }, 'Configuração · passo ' + passos[passo] + ' de 4'));
   if (passo === 'modo') {
-    c.append(...titulo('Bem-vindo/a!', 'Como vai a turma usar a app?'),
+    c.append(...titulo('Bem-vindo/a!', 'Como vai o grupo usar a app?'),
       h('div', { class: 'cartao destaque' }, h('h2', { style: 'margin-top:0' }, 'Com a Folha Google (recomendado)'),
-        h('p', null, 'Cada aluno usa o seu dispositivo; os registos chegam a uma Folha de Cálculo na sua conta institucional. Precisa de cerca de 10 minutos para configurar.'),
+        h('p', null, 'Cada leitor usa o seu dispositivo; os registos chegam a uma Folha de Cálculo na sua conta institucional. Precisa de cerca de 10 minutos para configurar.'),
         botao('Usar a Folha Google', () => ir('prof-assistente', { passo: 'script' }), { classe: 'primario' })),
-      h('div', { class: 'cartao' }, h('h2', { style: 'margin-top:0' }, 'Sem Internet (um dispositivo da turma)'),
-        h('p', null, 'Todos os alunos usam o mesmo computador ou tablet, ou entregam um ficheiro exportado. Não há partilha automática entre dispositivos.'),
+      h('div', { class: 'cartao' }, h('h2', { style: 'margin-top:0' }, 'Sem Internet (um dispositivo do grupo)'),
+        h('p', null, 'Todos os leitores usam o mesmo computador ou tablet, ou entregam um ficheiro exportado. Não há partilha automática entre dispositivos.'),
         botao('Usar sem servidor', async () => { E.meta.url = ''; await guardarMeta(); ir('prof-assistente', { passo: 'pin' }); })),
       botao('Cancelar', async () => { await apagarPerfil(E.perfil); sairDoPerfil(); }, { classe: 'discreto' }));
   }
@@ -2814,7 +2814,7 @@ ECRAS['prof-assistente'] = async (c, { passo = 'modo' }) => {
           botao('Copiar script', async () => { avisar(await copiar(codigo) ? 'Script copiado.' : 'Não foi possível copiar. Use «Descarregar».'); }, { classe: 'primario', icone: 'copiar' }),
           botao('Descarregar apps-script.gs', () => descarregar('apps-script.gs', codigo, 'text/plain'), { icone: 'descarregar' }))),
         h('li', null, 'Volte à folha e recarregue a página. Aparece o menu ', h('strong', null, 'Estás a Ler?'), '. Escolha ', h('strong', null, 'Configurar (1.ª vez)'), ' e autorize (a Google pede para confirmar que confia no script — é o seu).'),
-        h('li', null, 'Aparece o ', h('strong', null, 'token de professor'), '. Copie-o para um sítio seguro (por exemplo, o gestor de palavras-passe).'),
+        h('li', null, 'Aparece o ', h('strong', null, 'token de professor/mediador'), '. Copie-o para um sítio seguro (por exemplo, o gestor de palavras-passe).'),
         h('li', null, 'No editor do Apps Script: ', h('strong', null, 'Implementar › Nova implementação'), '. Na roda dentada, escolha ', h('strong', null, 'Aplicação Web'), '. Em «Executar como» escolha ', h('strong', null, 'Eu'), '; em «Quem tem acesso» escolha ', h('strong', null, 'Qualquer pessoa'), '. Carregue em Implementar e copie o URL (termina em /exec).')),
       mensagem('Se a opção «Qualquer pessoa» não aparecer, o administrador Google da escola bloqueou o acesso anónimo. Fale com o administrador ou use o modo sem servidor. Consulte o README (secção «Plano B»).', 'aviso'),
       h('div', { class: 'botoes' }, botao('Voltar', () => ir('prof-assistente', { passo: 'modo' }), { icone: 'voltar' }), botao('Já tenho o URL e o token', () => ir('prof-assistente', { passo: 'ligacao' }), { classe: 'primario' })));
@@ -2826,8 +2826,8 @@ ECRAS['prof-assistente'] = async (c, { passo = 'modo' }) => {
   if (passo === 'pin') {
     const p1 = h('input', { type: 'password', inputmode: 'numeric', autocomplete: 'new-password', maxlength: '8' }), p2 = h('input', { type: 'password', inputmode: 'numeric', autocomplete: 'new-password', maxlength: '8' });
     const erro = h('div', { role: 'alert' });
-    c.append(...titulo('Definir o PIN', 'Protege a área do professor neste dispositivo.'),
-      mensagem('O PIN só impede o acesso casual a este dispositivo. Não use a área do professor em computadores partilhados com alunos.', 'aviso'),
+    c.append(...titulo('Definir o PIN', 'Protege a área do professor/mediador neste dispositivo.'),
+      mensagem('O PIN só impede o acesso casual a este dispositivo. Não use a área do professor/mediador em computadores partilhados com leitores.', 'aviso'),
       h('form', { onsubmit: async ev => {
         ev.preventDefault(); erro.replaceChildren();
         if (!/^\d{4,8}$/.test(p1.value)) { erro.append(mensagem('O PIN tem de ter 4 a 8 algarismos.', 'erro')); p1.focus(); return; }
@@ -2858,7 +2858,7 @@ function formLigacao(depois) {
         E.meta.url = u; E.meta.token = t; E.meta.desde = {}; await guardarMeta();
         for (const tm of r.turmas || []) { const v = doServidor('turmas', tm); delete v.sinc; await E.arm.put('turmas', v); }
         await atualizarTurmasDoPerfil();
-        res.append(mensagem('Ligação feita! Script versão ' + (p.versao || '?') + (r.turmas && r.turmas.length ? '. Encontrámos ' + r.turmas.length + ' turma(s) na folha.' : '.'), 'ok'));
+        res.append(mensagem('Ligação feita! Script versão ' + (p.versao || '?') + (r.turmas && r.turmas.length ? '. Encontrámos ' + r.turmas.length + ' grupo(s) na folha.' : '.'), 'ok'));
         if (depois) setTimeout(depois, 1200);
       } catch (e) {
         const extra = e.codigo === 'rede' || e.codigo === 'resposta_invalida' ? ' Teste: abra o URL numa janela anónima do navegador. Deve ver uma mensagem da app «Estás a Ler?». Se lhe pedir para iniciar sessão, a implantação não está com acesso «Qualquer pessoa».' : '';
@@ -2866,60 +2866,60 @@ function formLigacao(depois) {
       }
     });
   } }, campo('URL da aplicação Web', url, 'Começa por https://script.google.com/ e termina em /exec.'),
-    campo('Token de professor', tok, 'Mostrado pela folha no passo «Configurar».'), res,
+    campo('Token de professor/mediador', tok, 'Mostrado pela folha no passo «Configurar».'), res,
     h('button', { type: 'submit', class: 'btn primario grande' }, 'Testar ligação'));
 }
 
 ECRAS['prof-turmas'] = async (c, { inicio }) => {
   const turmas = (await E.arm.list('turmas')).sort((a, b) => (a.estado === 'arquivada') - (b.estado === 'arquivada') || String(a.turma).localeCompare(b.turma, 'pt'));
-  c.append(...titulo('Turmas'));
-  if (inicio && !turmas.length) c.append(mensagem('Próximo passo: criar a primeira turma. Depois gera os códigos dos alunos e partilha o link de convite.', 'ok'));
+  c.append(...titulo('Grupos'));
+  if (inicio && !turmas.length) c.append(mensagem('Próximo passo: criar o primeiro grupo. Depois gera os códigos dos leitores e partilha o link de convite.', 'ok'));
   if (turmas.length) c.append(h('ul', { class: 'lista' }, turmas.map(t => h('li', null, h('button', { type: 'button', class: 'btn grande', style: 'justify-content:space-between;margin-bottom:.5rem', onclick: () => ir('prof-turma', { turma: t.turma }) },
     h('span', null, t.nome + ' (' + t.turma + ')'), t.estado === 'arquivada' ? h('span', { class: 'etiqueta' }, 'Arquivada') : h('span', { class: 'etiqueta info' }, t.anoLetivo || ''))))));
   const cod = h('input', { type: 'text', autocomplete: 'off', maxlength: '20', placeholder: '7B-2026' }), nome = h('input', { type: 'text', maxlength: String(LIMITE.nome), placeholder: '7.º B' });
   const ano = h('input', { type: 'text', maxlength: '9', value: anoLetivoAtual() });
   const erro = h('div', { role: 'alert' });
-  c.append(h('details', { class: 'cartao', open: !turmas.length }, h('summary', null, 'Criar turma'),
+  c.append(h('details', { class: 'cartao', open: !turmas.length }, h('summary', null, 'Criar grupo'),
     h('form', { onsubmit: async ev => {
       ev.preventDefault(); erro.replaceChildren();
       const t = cod.value.trim();
-      if (!/^[A-Za-z0-9-]{2,20}$/.test(t)) { erro.append(mensagem('O código da turma usa só letras, números e hífen (ex.: 7B-2026).', 'erro')); cod.focus(); return; }
-      if (turmas.some(x => x.turma === t)) { erro.append(mensagem('Já existe uma turma com este código.', 'erro')); return; }
+      if (!/^[A-Za-z0-9-]{2,20}$/.test(t)) { erro.append(mensagem('O código do grupo usa só letras, números e hífen (ex.: 7B-2026).', 'erro')); cod.focus(); return; }
+      if (turmas.some(x => x.turma === t)) { erro.append(mensagem('Já existe um grupo com este código.', 'erro')); return; }
       await comEspera(ev.submitter, async () => { await guardarTurma({ turma: t, nome: texto(nome.value, LIMITE.nome) || t, anoLetivo: texto(ano.value, 9) }); E.meta.turmaAtual = t; await guardarMeta(); ir('prof-turma', { turma: t, nova: true }); });
-    } }, campo('Código da turma', cod, 'Curto e único: aparece no link e no papel dos alunos. Ex.: 7B-2026.'), campo('Nome', nome), campo('Ano letivo', ano), erro,
-      h('button', { type: 'submit', class: 'btn primario' }, 'Criar turma'))));
+    } }, campo('Código do grupo', cod, 'Curto e único: aparece no link e no papel dos leitores. Ex.: 7B-2026.'), campo('Nome', nome), campo('Ano letivo', ano), erro,
+      h('button', { type: 'submit', class: 'btn primario' }, 'Criar grupo'))));
 };
 
 ECRAS['prof-turma'] = async (c, { turma, nova }) => {
   const d = await dadosTurma(turma);
   const t = d.turma;
   if (!await E.arm.get('turmas', turma)) return ir('prof-turmas', {}, true);
-  c.append(botaoVoltar('prof-turmas'), ...titulo(t.nome + ' (' + t.turma + ')', (t.anoLetivo || '') + (t.estado === 'arquivada' ? ' · turma arquivada' : '')));
-  if (nova) c.append(mensagem('Turma criada. Agora: 1) gere os códigos dos alunos; 2) partilhe o link de convite.', 'ok'));
+  c.append(botaoVoltar('prof-turmas'), ...titulo(t.nome + ' (' + t.turma + ')', (t.anoLetivo || '') + (t.estado === 'arquivada' ? ' · grupo arquivado' : '')));
+  if (nova) c.append(mensagem('Grupo criado. Agora: 1) gere os códigos dos leitores; 2) partilhe o link de convite.', 'ok'));
   // Convite
   const conv = h('div', { class: 'cartao' }, h('h2', { style: 'margin-top:0' }, 'Link de convite'));
   if (E.meta.url) {
     const link = linkConvite(t);
-    conv.append(h('p', null, 'Partilhe este link com a turma (Classroom, e-mail, QR…). Cada aluno abre o link e escreve o seu código pessoal. O link não contém dados pessoais.'),
+    conv.append(h('p', null, 'Partilhe este link com o grupo (Classroom, e-mail, QR…). Cada leitor abre o link e escreve o seu código pessoal. O link não contém dados pessoais.'),
       h('input', { type: 'text', readonly: true, value: link, 'aria-label': 'Link de convite', onfocus: ev => ev.target.select() }),
       h('div', { class: 'botoes' }, botao('Copiar link', async () => avisar(await copiar(link) ? 'Link copiado.' : 'Selecione e copie o link.'), { classe: 'primario', icone: 'copiar' })));
-    if (E.meta.gbKey) conv.append(h('p', { class: 'subtil pequeno' }, 'O link inclui a chave da Google Books (fica visível nos dispositivos dos alunos).'));
-  } else conv.append(h('p', null, 'Modo sem servidor: os alunos entram neste dispositivo em «Não tenho link», com o código da turma (' + t.turma + ') e o código pessoal.'));
+    if (E.meta.gbKey) conv.append(h('p', { class: 'subtil pequeno' }, 'O link inclui a chave da Google Books (fica visível nos dispositivos dos leitores).'));
+  } else conv.append(h('p', null, 'Modo sem servidor: os leitores entram neste dispositivo em «Não tenho link», com o código do grupo (' + t.turma + ') e o código pessoal.'));
   c.append(conv);
   // Alunos
   const n = h('input', { type: 'number', inputmode: 'numeric', min: '1', max: '40', value: d.alunos.length ? '1' : '28' });
-  c.append(h('div', { class: 'cartao' }, h('h2', { style: 'margin-top:0' }, 'Alunos (' + alunosAtivos(d).length + ')'),
-    d.alunos.length ? h('div', { class: 'tabela-envolvente', tabindex: '0', role: 'region', 'aria-label': 'Alunos da turma' }, h('table', null,
+  c.append(h('div', { class: 'cartao' }, h('h2', { style: 'margin-top:0' }, 'Leitores (' + alunosAtivos(d).length + ')'),
+    d.alunos.length ? h('div', { class: 'tabela-envolvente', tabindex: '0', role: 'region', 'aria-label': 'Leitores do grupo' }, h('table', null,
       h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Alcunha'), h('th', { scope: 'col' }, 'Ações'))),
       h('tbody', null, d.alunos.map(a => h('tr', null, h('td', null, a.alcunha, a.estado === 'revogado' ? h('span', { class: 'etiqueta' }, ' revogado') : ''),
         h('td', null, h('div', { class: 'botoes', style: 'margin:0' },
           botao('Alcunha', () => editarAlcunha(turma, a), { aria: 'Mudar a alcunha de ' + a.alcunha }),
-          botao('Novo código', () => gerarNovoCodigo(turma, a), { aria: 'Gerar novo código para ' + a.alcunha })))))))) : h('p', null, 'Ainda não há alunos.'),
+          botao('Novo código', () => gerarNovoCodigo(turma, a), { aria: 'Gerar novo código para ' + a.alcunha })))))))) : h('p', null, 'Ainda não há leitores.'),
     h('form', { onsubmit: async ev => {
       ev.preventDefault(); const k = Number(n.value);
       if (!Number.isInteger(k) || k < 1 || k > 40) { avisar('Escolha um número entre 1 e 40.'); return; }
       await comEspera(ev.submitter, async () => { E.codigosGerados = { turma, lista: await gerarAlunos(turma, k) }; ir('prof-codigos', { turma }); });
-    } }, h('h3', null, 'Gerar códigos'), campo('Quantos alunos?', n, 'Cada aluno recebe uma alcunha (Leitor 01, Leitor 02…) e um código de 6 caracteres.'),
+    } }, h('h3', null, 'Gerar códigos'), campo('Quantos leitores?', n, 'Cada leitor recebe uma alcunha (Leitor 01, Leitor 02…) e um código de 6 caracteres.'),
       h('button', { type: 'submit', class: 'btn primario' }, 'Gerar códigos'))));
   // Definições
   const L = t.limiares;
@@ -2938,40 +2938,40 @@ ECRAS['prof-turma'] = async (c, { turma, nova }) => {
     } }, mod.el,
       campo('Desmotivação: sessões seguidas no mesmo livro com 1–2 estrelas', iD),
       campo('Sem progresso: sessões seguidas na mesma página', iP),
-      campo('Avanço invulgar: mais de X páginas numa sessão', iX, 'Sugestão inicial: 40 (≈ 2 páginas por minuto × 10 minutos × 2). É um valor arbitrário: ajuste à turma. Serve para conversar, não para castigar.'),
-      campo('Sem registo: sessões da turma sem registo do aluno', iR),
-      campo('Sessão da turma: % mínima de alunos que registou nesse dia', iS, 'A app considera que houve sessão num dia em que pelo menos esta percentagem de alunos registou.'),
+      campo('Avanço invulgar: mais de X páginas numa sessão', iX, 'Sugestão inicial: 40 (≈ 2 páginas por minuto × 10 minutos × 2). É um valor arbitrário: ajuste ao grupo. Serve para conversar, não para castigar.'),
+      campo('Sem registo: sessões do grupo sem registo do leitor', iR),
+      campo('Sessão do grupo: % mínima de leitores que registou nesse dia', iS, 'A app considera que houve sessão num dia em que pelo menos esta percentagem de leitores registou.'),
       h('button', { type: 'submit', class: 'btn primario' }, 'Guardar definições'))));
   // Livros
   const livros = [...d.livros.values()].sort((a, b) => String(a.titulo).localeCompare(String(b.titulo), 'pt'));
-  c.append(h('details', { class: 'cartao' }, h('summary', null, 'Livros da turma (' + livros.length + ')'),
+  c.append(h('details', { class: 'cartao' }, h('summary', null, 'Livros do grupo (' + livros.length + ')'),
     livros.length ? h('ul', { class: 'lista' }, livros.map(l => h('li', { style: 'margin-bottom:.5rem' }, h('div', { class: 'livro-linha' }, capa(l),
       h('div', { class: 'info' }, h('div', { class: 'titulo' }, l.titulo), h('div', { class: 'subtil' }, l.autor + (l.paginas ? ' · ' + l.paginas + ' p.' : '')), h('div', { class: 'subtil pequeno' }, ORIGENS[l.origem] || ''),
         botao('Corrigir ficha', () => editarLivro(turma, l))))))) : h('p', null, 'Ainda sem livros.')));
   // Exportar e arquivar
   c.append(h('div', { class: 'cartao' }, h('h2', { style: 'margin-top:0' }, 'Exportar'),
-    h('p', null, 'Ficheiros CSV para abrir no Excel ou nas Folhas Google (com alcunhas, sem nomes). A própria folha do professor também funciona como arquivo.'),
+    h('p', null, 'Ficheiros CSV para abrir no Excel ou nas Folhas Google (com alcunhas, sem nomes). A própria folha do professor/mediador também funciona como arquivo.'),
     h('div', { class: 'botoes' },
       botao('Sessões (CSV)', ev => comEspera(ev.currentTarget, async () => { await sincronizarPainel(turma).catch(() => { }); descarregar('sessoes-' + turma + '-' + hojeIso() + '.csv', csvSessoes(await dadosTurma(turma)), 'text/csv;charset=utf-8'); }), { icone: 'descarregar' }),
       botao('Leituras (CSV)', ev => comEspera(ev.currentTarget, async () => { await sincronizarPainel(turma).catch(() => { }); descarregar('leituras-' + turma + '-' + hojeIso() + '.csv', csvLeituras(await dadosTurma(turma)), 'text/csv;charset=utf-8'); }), { icone: 'descarregar' }))),
-    h('div', { class: 'cartao' }, h('h2', { style: 'margin-top:0' }, t.estado === 'arquivada' ? 'Reativar turma' : 'Arquivar turma'),
-      h('p', null, t.estado === 'arquivada' ? 'Volta a aceitar registos dos alunos.' : 'No fim do ano letivo: os alunos deixam de poder enviar registos. Os dados mantêm-se na folha.'),
-      botao(t.estado === 'arquivada' ? 'Reativar' : 'Arquivar turma', async ev => {
+    h('div', { class: 'cartao' }, h('h2', { style: 'margin-top:0' }, t.estado === 'arquivada' ? 'Reativar grupo' : 'Arquivar grupo'),
+      h('p', null, t.estado === 'arquivada' ? 'Volta a aceitar registos dos leitores.' : 'No fim do ano letivo: os leitores deixam de poder enviar registos. Os dados mantêm-se na folha.'),
+      botao(t.estado === 'arquivada' ? 'Reativar' : 'Arquivar grupo', async ev => {
         const arq = t.estado !== 'arquivada';
-        if (arq && !await confirmar('Arquivar a turma?', 'Os alunos deixam de poder enviar registos. Pode reativar mais tarde.', 'Arquivar')) return;
+        if (arq && !await confirmar('Arquivar o grupo?', 'Os leitores deixam de poder enviar registos. Pode reativar mais tarde.', 'Arquivar')) return;
         await comEspera(ev.currentTarget, async () => { await guardarTurma(Object.assign({}, t, { estado: arq ? 'arquivada' : 'ativa' })); redesenhar(); });
       })));
 };
 async function editarAlcunha(turma, a) {
   const inp = h('input', { type: 'text', maxlength: String(LIMITE.alcunha), value: a.alcunha });
-  const v = await dialogo('Alcunha', h('div', null, campo('Nova alcunha', inp, 'Não use o nome verdadeiro do aluno: a alcunha aparece aos colegas no mural.')),
+  const v = await dialogo('Alcunha', h('div', null, campo('Nova alcunha', inp, 'Não use o nome verdadeiro do leitor: a alcunha aparece aos colegas no mural.')),
     [{ texto: 'Cancelar', valor: null }, { texto: 'Guardar', valor: 'ok', classe: 'primario', antes: () => !!inp.value.trim() }]);
   if (v === 'ok') await comEspera(null, async () => { await definirAlcunha(turma, a.alunoId, inp.value); avisar('Alcunha atualizada.'); redesenhar(); });
 }
 async function gerarNovoCodigo(turma, a) {
-  if (!await confirmar('Gerar novo código?', 'O código atual de ' + a.alcunha + ' deixa de funcionar. Os registos do aluno mantêm-se. Use isto quando o aluno perder o código ou alguém o souber.', 'Gerar novo código')) return;
+  if (!await confirmar('Gerar novo código?', 'O código atual de ' + a.alcunha + ' deixa de funcionar. Os registos do leitor mantêm-se. Use isto quando o leitor perder o código ou alguém o souber.', 'Gerar novo código')) return;
   const codigo = await comEspera(null, () => novoCodigo(turma, a.alunoId));
-  if (codigo) await dialogo('Novo código de ' + a.alcunha, h('div', null, h('p', { class: 'codigo-input', style: 'font-size:2rem' }, codigo), h('p', null, 'Anote-o agora: não volta a ser mostrado. O aluno tem de voltar a entrar com o novo código.')));
+  if (codigo) await dialogo('Novo código de ' + a.alcunha, h('div', null, h('p', { class: 'codigo-input', style: 'font-size:2rem' }, codigo), h('p', null, 'Anote-o agora: não volta a ser mostrado. O leitor tem de voltar a entrar com o novo código.')));
 }
 async function editarLivro(turma, l) {
   const t = h('input', { type: 'text', value: l.titulo, maxlength: String(LIMITE.titulo) }), a = h('input', { type: 'text', value: l.autor || '', maxlength: String(LIMITE.autor) });
@@ -2985,14 +2985,14 @@ ECRAS['prof-codigos'] = async (c, { turma }) => {
   const g = E.codigosGerados;
   if (!g || g.turma !== turma) return ir('prof-turma', { turma }, true);
   const t = await E.arm.get('turmas', turma);
-  const tabela = () => h('table', null, h('caption', null, 'Turma ' + t.nome + ' (' + turma + ') — códigos pessoais'),
-    h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Alcunha'), h('th', { scope: 'col' }, 'Código'), h('th', { scope: 'col' }, 'Nome do aluno (escrever à mão)'))),
+  const tabela = () => h('table', null, h('caption', null, 'Grupo ' + t.nome + ' (' + turma + ') — códigos pessoais'),
+    h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Alcunha'), h('th', { scope: 'col' }, 'Código'), h('th', { scope: 'col' }, 'Nome do leitor (escrever à mão)'))),
     h('tbody', null, g.lista.map(x => h('tr', null, h('td', null, x.alcunha), h('td', { class: 'mono', style: 'font-size:1.2rem;letter-spacing:.15em' }, x.codigo), h('td', { class: 'nome' }, '')))));
-  c.append(botaoVoltar('prof-turma', { turma }), ...titulo('Códigos gerados', g.lista.length + ' aluno(s)'),
-    mensagem('Imprima ou anote esta lista agora: os códigos não voltam a ser mostrados (só fica guardada uma versão cifrada). Escreva o nome de cada aluno à mão, no papel. Se um código se perder, gere um novo na página da turma.', 'aviso'),
+  c.append(botaoVoltar('prof-turma', { turma }), ...titulo('Códigos gerados', g.lista.length + ' leitor(es)'),
+    mensagem('Imprima ou anote esta lista agora: os códigos não voltam a ser mostrados (só fica guardada uma versão cifrada). Escreva o nome de cada leitor à mão, no papel. Se um código se perder, gere um novo na página do grupo.', 'aviso'),
     h('div', { class: 'botoes' }, botao('Imprimir', () => {
       const area = document.getElementById('impressao');
-      area.replaceChildren(h('h1', null, "Estás a Ler?"), h('p', null, E.meta.url ? 'Abre o link de convite da turma e escreve o teu código pessoal.' : 'No dispositivo da turma: «Não tenho link» › código da turma ' + turma + ' › código pessoal.'), tabela());
+      area.replaceChildren(h('h1', null, "Estás a Ler?"), h('p', null, E.meta.url ? 'Abre o link de convite do grupo e escreve o teu código pessoal.' : 'No dispositivo do grupo: «Não tenho link» › código do grupo ' + turma + ' › código pessoal.'), tabela());
       window.print();
     }, { classe: 'primario', icone: 'imprimir' }), botao('Concluído', () => { E.codigosGerados = null; ir('prof-turma', { turma }); })),
     h('div', { class: 'tabela-envolvente', tabindex: '0', role: 'region', 'aria-label': 'Códigos gerados' }, tabela()));
@@ -3001,8 +3001,8 @@ ECRAS['prof-codigos'] = async (c, { turma }) => {
 ECRAS['prof-painel'] = async (c) => {
   const sel = await seletorTurma(redesenhar);
   const turma = E.meta.turmaAtual;
-  c.append(...titulo('Painel da turma'));
-  if (!turma) { c.append(mensagem('Ainda não há turmas ativas.'), botao('Criar turma', () => ir('prof-turmas'), { classe: 'primario' })); return; }
+  c.append(...titulo('Painel do grupo'));
+  if (!turma) { c.append(mensagem('Ainda não há grupos ativos.'), botao('Criar grupo', () => ir('prof-turmas'), { classe: 'primario' })); return; }
   if (sel) c.append(sel);
   const estado = h('p', { class: 'subtil pequeno', role: 'status' });
   c.append(h('div', { class: 'botoes' }, botao('Atualizar', ev => comEspera(ev.currentTarget, async () => { await sincronizarPainel(turma); E.ultimoPainel = Date.now(); await redesenhar(); avisar('Painel atualizado.'); }), { icone: 'atualizar' })), estado);
@@ -3010,7 +3010,7 @@ ECRAS['prof-painel'] = async (c) => {
   const st = estatisticas(d), alertas = calcularAlertas(d);
   estado.textContent = E.meta.url ? (E.ultimoPainel ? 'Atualizado ' + relativo(new Date(E.ultimoPainel).toISOString()) + '.' : 'Dados guardados neste dispositivo.') : 'Modo sem servidor: dados dos perfis deste dispositivo e dos ficheiros importados.';
   c.append(h('div', { class: 'grelha-numeros' },
-    [['Livros iniciados', st.iniciados], ['Terminados', st.terminados], ['Abandonados', st.abandonados], ['Média de estrelas', st.mediaEstrelas], ['Sessões registadas', st.sessoes], ['Sessões da turma', st.sessoesTurma]]
+    [['Livros iniciados', st.iniciados], ['Terminados', st.terminados], ['Abandonados', st.abandonados], ['Média de estrelas', st.mediaEstrelas], ['Sessões registadas', st.sessoes], ['Sessões do grupo', st.sessoesTurma]]
       .map(([r, v]) => h('div', { class: 'numero' }, h('strong', null, String(v)), h('span', null, r)))));
   const nomes = new Map(d.alunos.map(a => [a.alunoId, a.alcunha]));
   c.append(h('h2', null, 'Para conversar (' + alertas.length + ')'));
@@ -3018,12 +3018,12 @@ ECRAS['prof-painel'] = async (c) => {
   else c.append(h('ul', { class: 'lista' }, alertas.map(a => h('li', { class: 'cartao alerta' },
     h('p', { style: 'margin:0 0 .3rem' }, h('strong', null, nomes.get(a.alunoId) || ''), ' · ', h('span', { class: 'etiqueta aviso' }, NOMES_ALERTA[a.tipo])),
     h('p', { style: 'margin:0' }, a.texto),
-    h('div', { class: 'botoes' }, botao('Ver aluno', () => ir('prof-aluno', { turma, alunoId: a.alunoId })),
+    h('div', { class: 'botoes' }, botao('Ver leitor', () => ir('prof-aluno', { turma, alunoId: a.alunoId })),
       a.tipo === 'desmotivacao' ? botao('Sugerir um livro', () => ir('prof-sugerir', { turma, alunoId: a.alunoId }), { classe: 'primario' }) : null)))));
-  c.append(h('h2', null, 'Alunos'));
-  if (!d.alunos.length) c.append(mensagem('Ainda não há alunos. Gere os códigos na página da turma.'), botao('Abrir a turma', () => ir('prof-turma', { turma })));
-  else c.append(h('div', { class: 'tabela-envolvente', tabindex: '0', role: 'region', 'aria-label': 'Tabela de alunos' }, h('table', null,
-    h('thead', null, h('tr', null, ['Aluno', 'Livro atual', 'Última página', 'Último registo', 'Estrelas (últimas 10)', 'Envio'].map(x => h('th', { scope: 'col' }, x)))),
+  c.append(h('h2', null, 'Leitores'));
+  if (!d.alunos.length) c.append(mensagem('Ainda não há leitores. Gere os códigos na página do grupo.'), botao('Abrir o grupo', () => ir('prof-turma', { turma })));
+  else c.append(h('div', { class: 'tabela-envolvente', tabindex: '0', role: 'region', 'aria-label': 'Tabela de leitores' }, h('table', null,
+    h('thead', null, h('tr', null, ['Leitor', 'Livro atual', 'Última página', 'Último registo', 'Estrelas (últimas 10)', 'Envio'].map(x => h('th', { scope: 'col' }, x)))),
     h('tbody', null, alunosAtivos(d).map(a => {
       const r = resumoAluno(d, a.alunoId);
       return h('tr', null,
@@ -3054,11 +3054,11 @@ ECRAS['prof-aluno'] = async (c, { turma, alunoId }) => {
     h('h2', null, 'Estante'),
     h('ul', null, d.estantes.filter(e => e.alunoId === alunoId).map(e => h('li', null, titulos(e.livroId) + ' — ' + ESTADO_SING[e.estado] + (e.estado === 'a_ler' ? ' (página ' + (e.paginaAtual || 0) + (e.paginasTotal ? ' de ' + e.paginasTotal : '') + ')' : '') + (e.classifFinal ? ' · nota ' + e.classifFinal + '/5' : '')))),
     h('h2', null, 'Sessões (' + r.sessoes.length + ')'),
-    r.sessoes.length ? h('div', { class: 'tabela-envolvente', tabindex: '0', role: 'region', 'aria-label': 'Sessões do aluno' }, h('table', null,
+    r.sessoes.length ? h('div', { class: 'tabela-envolvente', tabindex: '0', role: 'region', 'aria-label': 'Sessões do leitor' }, h('table', null,
       h('thead', null, h('tr', null, ['Data', 'Livro', 'Página', 'Estrelas', 'Frase'].map(x => h('th', { scope: 'col' }, x)))),
       h('tbody', null, r.sessoes.slice(-40).reverse().map(s => h('tr', null, h('td', null, dia(s.data)), h('td', null, titulos(s.livroId)), h('td', null, String(s.pagina)), h('td', null, estrelasVer(s.estrelas)), h('td', null, s.frase || '')))))) : h('p', null, 'Sem sessões.'),
     h('h2', null, 'Recomendações enviadas'),
-    h('ul', null, d.recomendacoes.filter(x => x.alunoId === alunoId).map(x => h('li', null, titulos(x.livroId) + ' · ' + dia(x.criadoEm) + (x.lidaEm ? ' · vista pelo aluno' : ''), x.nota ? h('div', { class: 'citacao' }, x.nota) : null))));
+    h('ul', null, d.recomendacoes.filter(x => x.alunoId === alunoId).map(x => h('li', null, titulos(x.livroId) + ' · ' + dia(x.criadoEm) + (x.lidaEm ? ' · vista pelo leitor' : ''), x.nota ? h('div', { class: 'citacao' }, x.nota) : null))));
 };
 
 ECRAS['prof-sugerir'] = async (c, { turma, alunoId }) => {
@@ -3070,7 +3070,7 @@ ECRAS['prof-sugerir'] = async (c, { turma, alunoId }) => {
   const fs = h('fieldset', { class: 'opcoes-radio' }, h('legend', null, 'Livros sugeridos pela app (média ≥ 4, lidos por ≥ 2 colegas, ainda não lidos por ' + a.alcunha + ')'),
     cand.length ? cand.map((l, i) => h('label', null, h('input', { type: 'radio', name: nome, value: l.livroId, checked: i === 0 }),
       h('span', null, h('strong', null, l.titulo), ' — ' + (l.autor || '') + ' · média ' + fmtNum.format(l.media) + ' · ' + l.lidos + ' leitores'))) : h('p', null, 'Ainda não há livros que cumpram os critérios.'),
-    h('label', null, h('input', { type: 'radio', name: nome, value: '_outro', checked: !cand.length }), h('span', null, 'Outro livro do catálogo da turma')));
+    h('label', null, h('input', { type: 'radio', name: nome, value: '_outro', checked: !cand.length }), h('span', null, 'Outro livro do catálogo do grupo')));
   const outro = h('select', null, outros.map(l => h('option', { value: l.livroId }, l.titulo + (l.autor ? ' — ' + l.autor : ''))));
   const nota = h('textarea', { maxlength: String(LIMITE.nota), rows: '3', placeholder: 'Ex.: Lembrei-me de ti por causa das aventuras no mar.' });
   c.append(botaoVoltar('prof-aluno', { turma, alunoId }), ...titulo('Sugerir um livro a ' + a.alcunha),
@@ -3079,7 +3079,7 @@ ECRAS['prof-sugerir'] = async (c, { turma, alunoId }) => {
       const esc = fs.querySelector('input:checked'); const livroId = esc && esc.value === '_outro' ? outro.value : esc && esc.value;
       if (!livroId) { avisar('Escolha um livro.'); return; }
       await comEspera(ev.submitter, async () => { await recomendar(turma, alunoId, livroId, nota.value); avisar('Recomendação enviada.'); ir('prof-aluno', { turma, alunoId }); });
-    } }, fs, outros.length ? campo('Outro livro', outro) : null, campo('Nota pessoal (opcional)', nota, 'O aluno vê esta nota junto da recomendação.'), contadorCaracteres(nota, LIMITE.nota),
+    } }, fs, outros.length ? campo('Outro livro', outro) : null, campo('Nota pessoal (opcional)', nota, 'O leitor vê esta nota junto da recomendação.'), contadorCaracteres(nota, LIMITE.nota),
       h('button', { type: 'submit', class: 'btn primario grande' }, 'Enviar recomendação')));
 };
 
@@ -3087,7 +3087,7 @@ ECRAS['prof-moderacao'] = async (c) => {
   const sel = await seletorTurma(redesenhar);
   const turma = E.meta.turmaAtual;
   c.append(...titulo('Moderação'));
-  if (!turma) { c.append(mensagem('Ainda não há turmas ativas.')); return; }
+  if (!turma) { c.append(mensagem('Ainda não há grupos ativos.')); return; }
   if (sel) c.append(sel);
   if (E.meta.url && navigator.onLine) await sincronizarPainel(turma).catch(() => { });
   const { opinioes, frases, sinopses, d } = await contarModeracao(turma);
@@ -3103,7 +3103,7 @@ ECRAS['prof-moderacao'] = async (c) => {
   const seccao = (tit2, itens, f) => [h('h2', null, tit2 + ' (' + itens.length + ')'), itens.length ? h('ul', { class: 'lista' }, itens.map(f)) : h('p', { class: 'subtil' }, 'Nada por moderar.')];
   c.append(...seccao('Opiniões', opinioes, o => h('li', { class: 'cartao' }, h('p', { class: 'pequeno' }, h('strong', null, nomes.get(o.alunoId) || ''), ' · ' + tit(o.livroId) + ' · ', estrelasVer(o.estrelas)), h('p', { class: 'citacao' }, o.texto), acoes('opiniao', o.id))));
   c.append(...seccao('Frases partilhadas', frases, s => h('li', { class: 'cartao' }, h('p', { class: 'pequeno' }, h('strong', null, nomes.get(s.alunoId) || ''), ' · ' + tit(s.livroId) + ' · ' + dia(s.data)), h('p', { class: 'citacao' }, s.frase), acoes('frase', s.id))));
-  c.append(...seccao('Sinopses escritas por alunos', sinopses, l => h('li', { class: 'cartao' }, h('p', null, h('strong', null, l.titulo), ' — ' + (l.autor || '')), h('p', { class: 'citacao', style: 'white-space:pre-line' }, l.sinopse), acoes('livro', l.livroId))));
+  c.append(...seccao('Sinopses escritas por leitores', sinopses, l => h('li', { class: 'cartao' }, h('p', null, h('strong', null, l.titulo), ' — ' + (l.autor || '')), h('p', { class: 'citacao', style: 'white-space:pre-line' }, l.sinopse), acoes('livro', l.livroId))));
   const publicados = [...d.opinioes.filter(o => o.estado === 'aprovada' && o.texto).map(o => ({ tipo: 'opiniao', id: o.id, t: o.texto, a: o.alunoId, l: o.livroId, q: o.atualizadoEm })),
     ...d.sessoes.filter(s => s.partilhar && s.frase && s.estadoModeracao === 'aprovada').map(s => ({ tipo: 'frase', id: s.id, t: s.frase, a: s.alunoId, l: s.livroId, q: s.atualizadoEm }))]
     .sort((x, y) => String(y.q).localeCompare(String(x.q))).slice(0, 30);
@@ -3130,18 +3130,18 @@ ECRAS['prof-mais'] = async (c) => {
       h('div', { class: 'botoes' }, botao(E.meta.url ? 'Alterar ou testar ligação' : 'Ligar a uma folha', () => ir('prof-ligacao')),
         botao('Copiar script (versão desta app)', async () => avisar(await copiar(document.getElementById('codigo-servidor').textContent.trim()) ? 'Script copiado. Cole-o no Apps Script e faça «Gerir implementações › Editar › Nova versão».' : 'Não foi possível copiar.'), { icone: 'copiar' }))),
     h('div', { class: 'cartao' }, h('h2', { style: 'margin-top:0' }, 'Importar ficheiros'),
-      h('p', null, 'Ficheiro exportado por um aluno (quando não há Internet) ou cópia de segurança deste perfil. Os registos repetidos não são duplicados.'),
+      h('p', null, 'Ficheiro exportado por um leitor (quando não há Internet) ou cópia de segurança deste perfil. Os registos repetidos não são duplicados.'),
       h('div', { class: 'botoes' }, h('label', { class: 'btn' }, icone('carregar'), 'Escolher ficheiro', imp),
         botao('Recolher perfis deste dispositivo', ev => comEspera(ev.currentTarget, async () => {
           let n = 0; for (const t of await E.arm.list('turmas')) n += await recolherPerfisLocais(t.turma);
-          avisar(n ? 'Recolhidos os dados de ' + n + ' perfil(is) de alunos deste dispositivo.' : 'Não há perfis de alunos das suas turmas neste dispositivo.');
+          avisar(n ? 'Recolhidos os dados de ' + n + ' perfil(is) de leitores deste dispositivo.' : 'Não há perfis de leitores dos seus grupos neste dispositivo.');
         })))),
     h('div', { class: 'cartao' }, h('h2', { style: 'margin-top:0' }, 'Cópia de segurança'),
-      h('p', null, 'Ficheiro JSON com as turmas, alcunhas e registos guardados neste dispositivo (sem o token nem o PIN).'),
+      h('p', null, 'Ficheiro JSON com os grupos, alcunhas e registos guardados neste dispositivo (sem o token nem o PIN).'),
       botao('Exportar cópia (JSON)', async () => descarregar('diario-leitura-professor-' + hojeIso() + '.json', JSON.stringify(await E.arm.exportAll(), null, 1), 'application/json'), { icone: 'descarregar' })),
     h('details', { class: 'cartao' }, h('summary', null, 'Google Books (opcional)'),
       h('p', null, 'Fonte secundária para capas e sinopses, usada só se a Open Library não encontrar o livro. Precisa de uma chave de API da Google Cloud.'),
-      mensagem('A chave vai no link de convite e fica visível nos dispositivos dos alunos. Restrinja-a na Google Cloud (só a «Books API» e só o endereço desta app).', 'aviso'),
+      mensagem('A chave vai no link de convite e fica visível nos dispositivos dos leitores. Restrinja-a na Google Cloud (só a «Books API» e só o endereço desta app).', 'aviso'),
       h('form', { onsubmit: async ev => { ev.preventDefault(); const v = gb.value.trim(); if (v && !/^[A-Za-z0-9_-]{20,60}$/.test(v)) { avisar('Chave inválida.'); return; } E.meta.gbKey = v; await guardarMeta(); avisar(v ? 'Chave guardada. Partilhe de novo o link de convite.' : 'Chave removida.'); } },
         campo('Chave de API', gb), h('button', { type: 'submit', class: 'btn' }, 'Guardar'))),
     h('details', { class: 'cartao' }, h('summary', null, 'Alterar o PIN'), formMudarPin()),
@@ -3149,7 +3149,7 @@ ECRAS['prof-mais'] = async (c) => {
       botao('Sobre e privacidade', () => ir('sobre'), { icone: 'info' }),
       botao('Bloquear agora', () => { E.profDesbloqueado = false; ir('desbloquear-prof', {}, true); }, { icone: 'cadeado' }),
       botao('Trocar de perfil', sairDoPerfil, { icone: 'voltar' }),
-      botao('Apagar este perfil de professor', async () => { if (await confirmar('Apagar o perfil?', 'Os dados guardados neste dispositivo serão apagados. A folha Google não é alterada.', 'Apagar', true)) { await apagarPerfil(E.perfil); sairDoPerfil(); } }, { classe: 'perigo', icone: 'lixo' })),
+      botao('Apagar este perfil de professor/mediador', async () => { if (await confirmar('Apagar o perfil?', 'Os dados guardados neste dispositivo serão apagados. A folha Google não é alterada.', 'Apagar', true)) { await apagarPerfil(E.perfil); sairDoPerfil(); } }, { classe: 'perigo', icone: 'lixo' })),
     h('p', { class: 'subtil pequeno' }, 'Versão ' + APP_VERSION));
 };
 function formMudarPin() {
@@ -3216,7 +3216,7 @@ async function carregarExemplo() {
   serie(A6, 'bicicleta', [7, 8], [18, 40], [4, 5]); Est(A6, 'bicicleta', 'a_ler', 40, 7, null);
 
   // Perfil de professor (exemplo, sem PIN)
-  const prof = { id: uuid(), tipo: 'professor', alcunha: 'Professor', turmas: [turma], exemplo: true, criadoEm: agoraIso() };
+  const prof = { id: uuid(), tipo: 'professor', alcunha: 'Professor/mediador', turmas: [turma], exemplo: true, criadoEm: agoraIso() };
   await guardarPerfil(prof);
   let arm = await abrirArmazem(prof);
   await arm.put('meta', { chave: 'config', configurado: true, url: '', turmaAtual: turma });
@@ -3236,7 +3236,7 @@ async function carregarExemplo() {
   await arm.putMany('sessoes', sessoes.filter(s => s.alunoId === A1.alunoId).map(s => Object.assign({}, s, { sinc: true })));
   await arm.putMany('opinioes', opinioes.filter(o => o.alunoId === A1.alunoId).map(o => Object.assign({}, o, { sinc: true })));
   arm.db.close();
-  avisar('Dados de exemplo criados: um perfil de professor (sem PIN) e o perfil da aluna «Lince Azul».');
+  avisar('Dados de exemplo criados: um perfil de professor/mediador (sem PIN) e o perfil da leitora «Lince Azul».');
   await ir('perfis', {}, true);
 }
 
@@ -3263,7 +3263,7 @@ async function arrancar() {
     const cv = lerConvite(location.hash);
     history.replaceState(null, '', location.pathname + location.search);
     if (cv) return ir('convite', {}, true);
-    avisar('O link de convite não é válido. Pede ao professor que o envie de novo.');
+    avisar('O link de convite não é válido. Pede ao professor/mediador que o envie de novo.');
   }
   let ultimo = ''; try { ultimo = localStorage.getItem('d10-ultimo-perfil') || ''; } catch (e) { }
   const p = ultimo && (await listarPerfis()).find(x => x.id === ultimo);
