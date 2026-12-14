@@ -1028,7 +1028,7 @@ function migrar(dados, deVersao) {
  */
 
 // ============================================================ CONFIG
-const APP_VERSION = '1.0.3';
+const APP_VERSION = '1.0.4';
 const SCHEMA_VERSION = 1;
 const ONLINE_ENRICHMENT = true;          // false: nunca contacta a Open Library nem a Google Books
 const JITTER_MAX_MS = 20000;             // espera aleatória antes do 1.º envio (evita 28 pedidos no mesmo segundo)
@@ -3265,6 +3265,11 @@ async function arrancar() {
     history.replaceState(null, '', location.pathname + location.search);
     if (cv) return ir('convite', {}, true);
     avisar('O link de convite não é válido. Pede ao professor/mediador que o envie de novo.');
+  }
+  // Link direto para a demonstração (#demo): cria os dados de exemplo e mostra a escolha de perfil
+  if (location.hash === '#demo') {
+    history.replaceState(null, '', location.pathname + location.search);
+    try { await carregarExemplo(); return; } catch (e) { avisar(mensagemErro(e)); return ir('perfis', {}, true); }
   }
   let ultimo = ''; try { ultimo = localStorage.getItem('d10-ultimo-perfil') || ''; } catch (e) { }
   const p = ultimo && (await listarPerfis()).find(x => x.id === ultimo);
