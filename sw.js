@@ -1,7 +1,7 @@
 /* Estás a Ler? — service worker (permite abrir a app sem Internet).
  * Guarda apenas os ficheiros da própria app. Não guarda dados de alunos nem pedidos a outros sites.
  * Estratégia: rede primeiro (para receber logo as atualizações); sem rede, usa a cópia guardada. */
-const VERSAO = 'd10-1.0.3';
+const VERSAO = 'd10-1.0.4';
 const FICHEIROS = ['./', './index.html'];
 
 self.addEventListener('install', ev => {
