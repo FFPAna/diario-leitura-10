@@ -1028,7 +1028,7 @@ function migrar(dados, deVersao) {
  */
 
 // ============================================================ CONFIG
-const APP_VERSION = '1.0.2';
+const APP_VERSION = '1.0.3';
 const SCHEMA_VERSION = 1;
 const ONLINE_ENRICHMENT = true;          // false: nunca contacta a Open Library nem a Google Books
 const JITTER_MAX_MS = 20000;             // espera aleatória antes do 1.º envio (evita 28 pedidos no mesmo segundo)
@@ -2879,6 +2879,7 @@ ECRAS['prof-turmas'] = async (c, { inicio }) => {
   const cod = h('input', { type: 'text', autocomplete: 'off', maxlength: '20', placeholder: '7B-2026' }), nome = h('input', { type: 'text', maxlength: String(LIMITE.nome), placeholder: '7.º B' });
   const ano = h('input', { type: 'text', maxlength: '9', value: anoLetivoAtual() });
   const erro = h('div', { role: 'alert' });
+  if (E.perfil.exemplo) { c.append(mensagem('Versão de demonstração: a criação de grupos e a ligação a uma folha não estão disponíveis.')); return; }   // demonstração: sem criar grupos
   c.append(h('details', { class: 'cartao', open: !turmas.length }, h('summary', null, 'Criar grupo'),
     h('form', { onsubmit: async ev => {
       ev.preventDefault(); erro.replaceChildren();
@@ -3002,7 +3003,7 @@ ECRAS['prof-painel'] = async (c) => {
   const sel = await seletorTurma(redesenhar);
   const turma = E.meta.turmaAtual;
   c.append(...titulo('Painel do grupo'));
-  if (!turma) { c.append(mensagem('Ainda não há grupos ativos.'), botao('Criar grupo', () => ir('prof-turmas'), { classe: 'primario' })); return; }
+  if (!turma) { c.append(mensagem('Ainda não há grupos ativos.'), ...(E.perfil.exemplo ? [] : [botao('Criar grupo', () => ir('prof-turmas'), { classe: 'primario' })])); return; }
   if (sel) c.append(sel);
   const estado = h('p', { class: 'subtil pequeno', role: 'status' });
   c.append(h('div', { class: 'botoes' }, botao('Atualizar', ev => comEspera(ev.currentTarget, async () => { await sincronizarPainel(turma); E.ultimoPainel = Date.now(); await redesenhar(); avisar('Painel atualizado.'); }), { icone: 'atualizar' })), estado);
@@ -3125,10 +3126,10 @@ ECRAS['prof-mais'] = async (c) => {
   } });
   const gb = h('input', { type: 'text', autocomplete: 'off', value: E.meta.gbKey || '' });
   c.append(...titulo('Mais'),
-    h('div', { class: 'cartao' }, h('h2', { style: 'margin-top:0' }, 'Ligação à folha'),
+    ...(E.perfil.exemplo ? [] : [h('div', { class: 'cartao' }, h('h2', { style: 'margin-top:0' }, 'Ligação à folha'),
       h('p', null, E.meta.url ? 'Ligado a: ' : 'Modo sem servidor.', E.meta.url ? h('span', { class: 'mono pequeno' }, E.meta.url) : null),
       h('div', { class: 'botoes' }, botao(E.meta.url ? 'Alterar ou testar ligação' : 'Ligar a uma folha', () => ir('prof-ligacao')),
-        botao('Copiar script (versão desta app)', async () => avisar(await copiar(document.getElementById('codigo-servidor').textContent.trim()) ? 'Script copiado. Cole-o no Apps Script e faça «Gerir implementações › Editar › Nova versão».' : 'Não foi possível copiar.'), { icone: 'copiar' }))),
+        botao('Copiar script (versão desta app)', async () => avisar(await copiar(document.getElementById('codigo-servidor').textContent.trim()) ? 'Script copiado. Cole-o no Apps Script e faça «Gerir implementações › Editar › Nova versão».' : 'Não foi possível copiar.'), { icone: 'copiar' })))]),
     h('div', { class: 'cartao' }, h('h2', { style: 'margin-top:0' }, 'Importar ficheiros'),
       h('p', null, 'Ficheiro exportado por um leitor (quando não há Internet) ou cópia de segurança deste perfil. Os registos repetidos não são duplicados.'),
       h('div', { class: 'botoes' }, h('label', { class: 'btn' }, icone('carregar'), 'Escolher ficheiro', imp),
@@ -3159,7 +3160,7 @@ function formMudarPin() {
     E.meta.pinSal = hex(crypto.getRandomValues(new Uint8Array(16))); E.meta.pinHash = await pbkdf2Hex(p1.value, 'd10-pin|' + E.meta.pinSal); await guardarMeta(); p1.value = ''; avisar('PIN alterado.');
   } }, campo('Novo PIN', p1), h('button', { type: 'submit', class: 'btn' }, 'Guardar PIN'));
 }
-ECRAS['prof-ligacao'] = async (c) => { c.append(botaoVoltar('prof-mais'), ...titulo('Ligação à folha'), formLigacao(null)); };
+ECRAS['prof-ligacao'] = async (c) => { if (E.perfil.exemplo) return ir('prof-mais', {}, true); c.append(botaoVoltar('prof-mais'), ...titulo('Ligação à folha'), formLigacao(null)); };
 
 
 // ============================================================ DADOS DE EXEMPLO (funcionam sem servidor)
